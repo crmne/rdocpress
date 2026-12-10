@@ -1,0 +1,121 @@
+<%- home = config.home -%>
+<%- hero = home["hero"].is_a?(Hash) ? home["hero"] : nil -%>
+<%- features = Array(home["features"]) -%>
+<div class="VPHome">
+<%- if hero -%>
+<%- image = hero["image"].is_a?(String) ? { "src" => hero["image"] } : hero["image"] -%>
+<%- install = hero["install"] -%>
+<%- has_cta = !install.nil? -%>
+<%- social = hero["social"] == true || (has_cta && hero["social"] != false) -%>
+<%- centered = hero["align"] == "center" || (has_cta && !image && hero["align"] != "left") -%>
+  <div class="VPHero<%= " has-image" if image %><%= " is-centered" if centered %><%= " has-cta" if has_cta %>">
+    <div class="container">
+      <div class="main">
+<%- if hero["name"] || hero["text"] -%>
+        <h1 class="heading">
+<%- if hero["name"] -%>
+          <span class="name clip"><%= hero_highlight(hero["name"]) %></span>
+<%- end -%>
+<%- if hero["text"] -%>
+          <span class="text"><%= hero_highlight(hero["text"]) %></span>
+<%- end -%>
+        </h1>
+<%- end -%>
+<%- if hero["tagline"] -%>
+        <p class="tagline"><%= hero_highlight(hero["tagline"]) %></p>
+<%- end -%>
+<%- actions = Array(hero["actions"]).reject { |action| social && (action["star"] || action["sponsor"]) } -%>
+<%- unless actions.empty? -%>
+        <div class="actions">
+<%- actions.each do |action| -%>
+          <div class="action">
+<%- if action["star"] -%>
+<%= star_button(variant: "hero") %>
+<%- elsif action["sponsor"] -%>
+<%= sponsor_button(variant: "hero", text: action["text"]) %>
+<%- else -%>
+            <a class="VPButton medium <%= h(action["theme"] || "brand") %><%= " #{h(action["class"])}" if action["class"] %>" href="<%= h(url(action["link"])) %>"<%= ' target="_blank" rel="noreferrer"' if action["link"].to_s.include?("://") %>><%= action["text"] %></a>
+<%- end -%>
+          </div>
+<%- end -%>
+        </div>
+<%- end -%>
+<%- if install -%>
+<%- lines = install.is_a?(Array) ? install : [install] -%>
+<%- install_label = lines.filter_map { |line| line["label"] if line.is_a?(Hash) }.first -%>
+        <div class="VPHeroCta">
+          <div class="VPHeroInstall">
+            <div class="VPHeroInstallLine">
+              <div class="VPHeroInstallCommands">
+<%- lines.each do |line| -%>
+                <code class="VPHeroInstallCommand"><span class="VPHeroInstallPrompt" aria-hidden="true">$</span><%= install_command_html(line.is_a?(Hash) ? line["command"] : line) %></code>
+<%- end -%>
+              </div>
+              <button type="button" class="VPHeroInstallCopy" data-vp-hero-copy aria-label="<%= h(install_label || (lines.length > 1 ? "Copy the commands" : "Copy the command")) %>">Copy</button>
+            </div>
+          </div>
+        </div>
+<%- end -%>
+<%- if social -%>
+<%- buttons = (star_button + sponsor_button(text: hero["sponsor_text"])).strip -%>
+<%- unless buttons.empty? -%>
+        <div class="VPHeroSocial"><%= buttons %></div>
+<%- end -%>
+<%- end -%>
+<%- if hero["note"] -%>
+        <p class="VPHeroNote"><%= hero["note"] %></p>
+<%- end -%>
+<%= hero_badges_html(hero["badges"]) %>
+      </div>
+<%- if image -%>
+      <div class="image">
+        <div class="image-container">
+          <div class="image-bg"></div>
+<%- if image["light"] && image["dark"] -%>
+          <img class="VPImage image-src light" src="<%= h(url(image["light"])) %>" alt="<%= h(image["alt"]) %>">
+          <img class="VPImage image-src dark" src="<%= h(url(image["dark"])) %>" alt="<%= h(image["alt"]) %>">
+<%- else -%>
+          <img class="VPImage image-src" src="<%= h(url(image["src"] || image["light"])) %>" alt="<%= h(image["alt"]) %>">
+<%- end -%>
+        </div>
+      </div>
+<%- end -%>
+    </div>
+  </div>
+<%- end -%>
+<%- unless features.empty? -%>
+<%- grid = case features.length when 2 then "grid-2" when 3 then "grid-3" else (features.length % 3).zero? ? "grid-3" : "grid-4" end -%>
+  <div class="VPFeatures VPHomeFeatures">
+    <div class="container">
+      <div class="items">
+<%- features.each do |feature| -%>
+        <div class="item <%= grid %>">
+          <<%= feature["link"] ? %(a class="VPFeature link" href="#{h(url(feature["link"]))}") : 'div class="VPFeature"' %>>
+            <article class="box">
+<%- if feature["icon"] -%>
+              <div class="icon"><%= h(feature["icon"]) %></div>
+<%- end -%>
+              <h2 class="title"><%= h(feature["title"]) %></h2>
+<%- if feature["details"] -%>
+              <p class="details"><%= h(feature["details"]) %></p>
+<%- end -%>
+<%- if feature["link_text"] -%>
+              <div class="link-text"><p class="link-text-value"><%= h(feature["link_text"]) %> <span class="vpi-arrow-right link-text-icon"></span></p></div>
+<%- end -%>
+            </article>
+          </<%= feature["link"] ? "a" : "div" %>>
+        </div>
+<%- end -%>
+      </div>
+    </div>
+  </div>
+<%- end -%>
+<%- body = home["show_readme"] == false ? "" : content -%>
+<%- unless body.to_s.strip.empty? -%>
+  <div class="VPHomeContent">
+    <div class="vp-doc container">
+<%= body %>
+    </div>
+  </div>
+<%- end -%>
+</div>

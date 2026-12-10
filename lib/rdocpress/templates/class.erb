@@ -1,0 +1,83 @@
+<%- superclass = superclass_link(klass) -%>
+<%- includes = mixins(klass, :includes) -%>
+<%- extends = mixins(klass, :extends) -%>
+<%- files = klass.in_files.map(&:full_name).uniq -%>
+<div class="rp-api-kind"><span class="rp-badge rp-badge-<%= klass.type %>"><%= klass.type %></span></div>
+<h1 id="<%= h(klass.aref) %>" class="rp-api-title"><%= h(klass.full_name) %></h1>
+<%- if superclass || !includes.empty? || !extends.empty? || !files.empty? -%>
+<dl class="rp-api-facts">
+<%- if superclass -%>
+  <div><dt>Inherits</dt><dd><%= superclass %></dd></div>
+<%- end -%>
+<%- unless includes.empty? -%>
+  <div><dt>Includes</dt><dd><%= includes.join(", ") %></dd></div>
+<%- end -%>
+<%- unless extends.empty? -%>
+  <div><dt>Extends</dt><dd><%= extends.join(", ") %></dd></div>
+<%- end -%>
+<%- unless files.empty? -%>
+  <div><dt>Defined in</dt><dd><%= files.first(3).map { |file| "<code>#{h(file)}</code>" }.join(", ") %><%- if files.length > 3 -%>
+    <details class="rp-more-files"><summary><%= h(label(:more_files, "and %d more files") % (files.length - 3)) %></summary><%= files.drop(3).map { |file| "<code>#{h(file)}</code>" }.join(", ") %></details><%- end -%></dd></div>
+<%- end -%>
+</dl>
+<%- end -%>
+<%= description_html(klass, klass) %>
+<%- constants = klass.constants.select(&:display?) -%>
+<%- unless constants.empty? -%>
+<h2 id="constants"><%= h(label(:constants, "Constants")) %></h2>
+<dl class="rp-constants">
+<%- constants.each do |const| -%>
+  <div class="rp-constant" id="<%= h(const.name) %>">
+    <dt><code><%= h(const.name) %></code></dt>
+    <dd><%= description_html(const, klass) || %(<p class="rp-missing">#{h(label(:undocumented, "Not documented."))}</p>) %></dd>
+  </div>
+<%- end -%>
+</dl>
+<%- end -%>
+<%- attributes = klass.attributes.select(&:display?) -%>
+<%- unless attributes.empty? -%>
+<h2 id="attributes"><%= h(label(:attributes, "Attributes")) %></h2>
+<%- attributes.each do |attr| -%>
+<div class="rp-member">
+  <h3 id="<%= h(attr.aref) %>" class="rp-member-name"><%= h(attr.name) %></h3>
+  <p class="rp-member-meta"><span class="rp-badge rp-badge-rw"><%= h(attr.rw == "RW" ? "read and write" : attr.rw == "R" ? "read only" : "write only") %></span></p>
+<%- if (types = type_signature_html(attr)) -%>
+  <div class="rp-type-signature"><code><%= types %></code></div>
+<%- end -%>
+  <%= description_html(attr, klass) || %(<p class="rp-missing">#{h(label(:undocumented, "Not documented."))}</p>) %>
+</div>
+<%- end -%>
+<%- end -%>
+<%- method_groups(klass).each do |heading, group_id, methods| -%>
+<h2 id="<%= h(group_id) %>"><%= h(heading) %></h2>
+<%- methods.each do |method| -%>
+<div class="rp-member<%= " rp-alias" if method.is_alias_for %>">
+  <h3 id="<%= h(method.aref) %>" class="rp-member-name"><%= h(method_label(method)) %></h3>
+  <div class="language-ruby highlighter-rouge rp-signature"><div class="highlight"><pre class="highlight"><code><%= signature_html(method) %></code></pre></div></div>
+<%- if (types = type_signature_html(method)) -%>
+  <div class="rp-type-signature"><code><%= types %></code></div>
+<%- end -%>
+<%- if method.mixin_from -%>
+  <p class="rp-mixin-from"><%= method.singleton ? "Extended" : "Included" %> from <%= code_link(method.mixin_from) %></p>
+<%- end -%>
+<%- unless method.skip_description? -%>
+  <%= description_html(method, method.parent) || (method.is_alias_for ? "" : %(<p class="rp-missing">#{h(label(:undocumented, "Not documented."))}</p>)) %>
+<%- end -%>
+<%- if method.calls_super && (superclass_method = method.superclass_method) -%>
+  <p class="rp-calls-super">Calls <a href="<%= h(url(superclass_method.path)) %>"><code><%= h(superclass_method.full_name) %></code></a></p>
+<%- end -%>
+<%- unless method.aliases.empty? -%>
+  <p class="rp-aliases">Also aliased as <%= method.aliases.map { |aka| aka.parent ? %(<a href="#{h(url(aka.path))}"><code>#{h(aka.name)}</code></a>) : "<code>#{h(aka.name)}</code>" }.join(", ") %></p>
+<%- end -%>
+<%- if method.is_alias_for -%>
+  <p class="rp-aliases">Alias for <a href="<%= h(url(method.is_alias_for.path)) %>"><code><%= h(method.is_alias_for.name) %></code></a></p>
+<%- end -%>
+<%- if (source = method_source_html(method)) -%>
+  <details class="rp-source">
+    <summary><span class="vpi-chevron-right rp-source-caret" aria-hidden="true"></span><%= h(label(:source, "Source")) %><%- if (link = source_link(method)) -%> <a class="rp-source-link" href="<%= h(link) %>" target="_blank" rel="noreferrer"><%= h(method.file.relative_name) %>:<%= method.line %></a><%- end -%></summary>
+<%= source %>
+  </details>
+<%- end -%>
+</div>
+<%- end -%>
+<%- end -%>

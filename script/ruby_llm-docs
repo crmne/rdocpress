@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Builds RubyLLM's docs site (guides and API) with rdocpress into
+# tmp/ruby_llm-docs, from a ruby_llm checkout whose docs were converted with
+# examples/ruby_llm/convert.rb. Give the checkout's folder name beside this
+# one (default ruby_llm-rdocpress), and ship it with takt run --with.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+checkout="$root/../${1:-ruby_llm-rdocpress}"
+bundle install --quiet
+rm -rf "$root/tmp/ruby_llm-docs"
+cd "$checkout"
+# The checkout's .rdoc_options names the generator, main page and static files.
+BUNDLE_GEMFILE="$root/Gemfile" bundle exec rdoc -o "$root/tmp/ruby_llm-docs" docs lib

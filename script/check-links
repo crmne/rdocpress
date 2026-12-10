@@ -1,0 +1,43 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Checks that every internal link, image, script and stylesheet in a built
+# site points at a file that exists, and that every #anchor exists on its
+# page. Usage: script/check-links <site dir>
+
+require "nokogiri"
+require "uri"
+require "set"
+
+root = File.expand_path(ARGV.fetch(0))
+pages = Dir[File.join(root, "**", "*.html")]
+ids = Hash.new { |hash, file| hash[file] = Nokogiri::HTML5(File.read(file)).css("[id]").to_set { |node| node["id"] } }
+broken = Hash.new { |hash, key| hash[key] = [] }
+
+pages.each do |page|
+  document = Nokogiri::HTML5(File.read(page))
+  ids[page] = document.css("[id]").to_set { |node| node["id"] }
+  links = document.css("a[href], img[src], script[src], link[href], video[src], source[src]").map { |node| node["href"] || node["src"] }
+  # Redirect pages send readers on with a refresh.
+  links += document.css('meta[http-equiv="refresh"]').filter_map { |node| node["content"][/url=(.*)\z/i, 1] }
+  links.each do |target|
+    next if target.nil? || target.empty? || target.match?(%r{\A([a-z][a-z0-9+.-]*:|//)}i)
+    next if target == "#top" # the theme's Return to top link
+
+    path, anchor = target.split("#", 2)
+    path = URI.decode_www_form_component(path.to_s.sub(/\?.*\z/, ""))
+    file = path.empty? ? page : File.expand_path(path, File.dirname(page))
+    file = File.join(file, "index.html") if File.directory?(file)
+    if !File.file?(file)
+      broken[target] << page.delete_prefix("#{root}/")
+    elsif anchor && !anchor.empty? && file.end_with?(".html") && !ids[file].include?(URI.decode_www_form_component(anchor))
+      broken["#{target} (no anchor)"] << page.delete_prefix("#{root}/")
+    end
+  end
+end
+
+broken.sort_by { |_target, from| -from.length }.each do |target, from|
+  puts "#{target}  (#{from.length} pages, e.g. #{from.first})"
+end
+puts "#{pages.length} pages checked, #{broken.length} broken targets."
+exit(broken.empty? ? 0 : 1)

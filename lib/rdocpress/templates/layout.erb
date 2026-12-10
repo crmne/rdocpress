@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="<%= h(config["lang"] || "en-US") %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= h(title) %></title>
+<%- if description -%>
+  <meta name="description" content="<%= h(description) %>">
+<%- end -%>
+  <meta name="generator" content="rdocpress <%= Rdocpress::VERSION %>">
+  <meta name="rdocpress-root" content="<%= h(rel_prefix.empty? ? "./" : rel_prefix) %>">
+<%- if config["url"] -%>
+  <link rel="canonical" href="<%= h(config["url"].to_s.sub(%r{/?\z}, "/") + page_url) %>">
+<%- end -%>
+  <%- icon = logo && (logo["favicon"] || logo["light"]) ? url(logo["favicon"] || logo["light"]) : asset("images/theme/vitepress-logo-mini.svg") -%>
+  <script data-turbo-eval="false">
+    // Turbo merges each new page's head when it changes the address, and its
+    // asset paths differ by folder depth: data-turbo-eval keeps it from
+    // running these scripts a second time.
+    // Written from script so its URL is absolute: browsers resolve a relative
+    // icon again when Turbo changes the address.
+    (function () {
+      var icon = document.createElement('link');
+      icon.rel = 'icon';
+      icon.href = new URL(<%= icon.to_json %>, window.location.href).href;
+      document.head.appendChild(icon);
+    })();
+  </script>
+  <noscript><link rel="icon" href="<%= h(icon) %>"></noscript>
+<%- fonts_url = config.dig("typography", "google_fonts_url") -%>
+<%- if fonts_url.nil? -%>
+  <link rel="preload" href="<%= asset("fonts/inter/inter-normal-latin.woff2") %>" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="<%= asset("css/inter.css") %>">
+<%- elsif fonts_url && !fonts_url.to_s.empty? -%>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="<%= h(fonts_url) %>">
+<%- end -%>
+  <script data-turbo-eval="false">
+    (function() {
+      var storageKey = 'vitepress-theme-appearance';
+      var mode = 'auto';
+      try {
+        var stored = window.localStorage.getItem(storageKey);
+        if (stored === 'dark' || stored === 'light' || stored === 'auto') mode = stored;
+      } catch (e) {}
+      var isDark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.classList.toggle('light', !isDark);
+      document.documentElement.setAttribute('data-appearance-mode', mode);
+      if (/Mac|iPhone|iPad|iPod/.test(navigator.platform)) document.documentElement.classList.add('mac');
+    })();
+  </script>
+  <link rel="stylesheet" href="<%= asset("css/vitepress-core.css") %>">
+  <link rel="stylesheet" href="<%= asset("css/vitepress-components.css") %>">
+  <link rel="stylesheet" href="<%= asset("css/vp-icons.css") %>">
+  <link rel="stylesheet" href="<%= asset("css/vitepress-overrides.css") %>">
+<%- unless theme_vars_css.empty? -%>
+  <style id="vp-theme-vars">
+<%= theme_vars_css %>
+  </style>
+<%- end -%>
+  <link rel="stylesheet" href="<%= asset("css/rouge.css") %>">
+  <link rel="stylesheet" href="<%= asset("css/rdocpress.css") %>">
+<%- Array(config["stylesheets"]).each do |sheet| -%>
+  <link rel="stylesheet" href="<%= h(url(sheet)) %>">
+<%- end -%>
+<%= head_html %>
+<%- Array(config["scripts"]).each do |script| -%>
+  <script data-turbo-eval="false" src="<%= h(url(script)) %>" defer></script>
+<%- end -%>
+  <script data-turbo-eval="false" src="<%= asset("js/rdocpress.js") %>" defer></script>
+  <script data-turbo-eval="false" src="<%= asset("vendor/turbo.js") %>" defer></script>
+  <script data-turbo-eval="false" src="<%= asset("js/vitepress-theme.js") %>" defer></script>
+</head>
+<body data-vp-scroll-offset="134" style="--vp-scroll-offset: 134px;">
+  <div id="app">
+    <div class="Layout rdocpress">
+      <span tabindex="-1"></span>
+      <a href="#VPContent" class="VPSkipLink visually-hidden"><%= h(label(:skip_to_content, "Skip to content")) %></a>
+      <div class="VPBackdrop backdrop" id="vp-backdrop"></div>
+<%= render("nav") %>
+<%= render("search") %>
+<%- if sidebar? -%>
+<%= render("local_nav") %>
+<%= render("sidebar") %>
+<%- end -%>
+      <div class="VPContent<%= " has-sidebar" if sidebar? %><%= " is-home" if home? %>" id="VPContent">
+<%- if home? -%>
+<%= render("home") %>
+<%- elsif full_width? -%>
+        <main class="rp-full-width">
+<%= content %>
+        </main>
+<%- else -%>
+        <turbo-frame id="vp-content-frame" target="_top">
+          <div id="vp-page-state" hidden data-title="<%= h(title) %>" data-url="<%= h(page_url.empty? ? "index.html" : page_url) %>" data-collection="<%= h(page.collection) %>"></div>
+          <div class="VPDoc has-sidebar has-aside">
+            <div class="container">
+              <div class="aside">
+                <div class="aside-curtain"></div>
+                <div class="aside-container">
+                  <div class="aside-content">
+                    <div class="VPDocAside">
+                      <nav aria-labelledby="doc-outline-aria-label" class="VPDocAsideOutline has-outline" id="vp-doc-outline">
+                        <div class="content">
+                          <div class="outline-marker" id="vp-outline-marker"></div>
+                          <div aria-level="2" class="outline-title" id="doc-outline-aria-label" role="heading"><%= h(label(:outline, "On this page")) %></div>
+                          <ul class="VPDocOutlineItem root"></ul>
+                        </div>
+                      </nav>
+                      <div class="spacer"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="content">
+                <div class="content-container">
+                  <main class="main">
+                    <div class="vp-doc external-link-icon-enabled rp-<%= page.kind %>">
+<%- if markdown -%>
+                      <div class="vp-doc-header">
+<%= render("copy_page") %>
+                      </div>
+                      <textarea class="vp-raw-markdown" style="display:none" aria-hidden="true"><%= h(markdown) %></textarea>
+<%- end -%>
+<%= content %>
+                    </div>
+                  </main>
+<%= render("doc_footer") %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </turbo-frame>
+<%- end -%>
+      </div>
+<%- if config.footer && (home? || config.footer["show_on_docs"]) -%>
+      <footer class="VPFooter<%= " has-sidebar" if sidebar? %>">
+        <div class="container">
+<%- if config.footer["message"] -%>
+          <p class="message"><%= config.footer["message"] %></p>
+<%- end -%>
+<%- if config.footer["copyright"] -%>
+          <p class="copyright"><%= config.footer["copyright"] %></p>
+<%- end -%>
+        </div>
+      </footer>
+<%- end -%>
+    </div>
+  </div>
+</body>
+</html>

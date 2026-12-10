@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Builds the sample fixture's docs into tmp/sample-docs.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+bundle install --quiet
+rm -rf "$root/tmp/sample-docs"
+cd "$root/test/fixtures/sample"
+BUNDLE_GEMFILE="$root/Gemfile" bundle exec rdoc -f rdocpress -o "$root/tmp/sample-docs" --main README.md README.md docs lib sig

@@ -1,0 +1,25 @@
+<%- children = node[:children] -%>
+<%- active = active?(node) -%>
+<%- has_active = children && children.any? { |child| contains_active?(child) } -%>
+<%- collapsed = node[:collapsed] && !has_active && !active -%>
+<%- href = node[:path] ? url(node[:path]) : url(node[:url]) -%>
+<div class="VPSidebarItem level-<%= level %> is-link<%= " collapsible" if children %><%= " is-active" if active %><%= " has-active" if has_active %><%= " collapsed" if collapsed %>">
+  <div class="item"<%= %( aria-expanded="#{!collapsed}") if children %>>
+    <div class="indicator"></div>
+    <a class="VPLink link link" href="<%= h(href) %>"<%= ' data-vp-sidebar-link data-turbo="true" data-turbo-frame="vp-content-frame" data-turbo-action="advance"' if node[:path] %>>
+      <p class="text"><%= h(node[:title]) %></p>
+    </a>
+<%- if children -%>
+    <div class="caret" role="button" aria-label="toggle section" tabindex="0" aria-expanded="<%= !collapsed %>">
+      <span class="vpi-chevron-right caret-icon"></span>
+    </div>
+<%- end -%>
+  </div>
+<%- if children -%>
+  <div class="items">
+<%- children.each do |child| -%>
+<%= sidebar_node(child, level + 1) %>
+<%- end -%>
+  </div>
+<%- end -%>
+</div>

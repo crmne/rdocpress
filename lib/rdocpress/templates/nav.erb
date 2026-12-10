@@ -1,0 +1,97 @@
+<header class="VPNav">
+  <div class="VPNavBar<%= " has-sidebar" if sidebar? %><%= " home" if home? %> top" id="vp-nav-bar">
+    <div class="wrapper">
+      <div class="container">
+        <div class="title">
+          <div class="VPNavBarTitle<%= " has-sidebar" if sidebar? %>">
+            <a class="title" href="<%= h(url("index.html")) %>">
+<%- if logo && (logo["light"] || logo["default"]) -%>
+              <img class="VPImage logo<%= " light" if logo["dark"] %>" src="<%= h(url(logo["light"] || logo["default"])) %>" width="<%= logo["width"] || 24 %>" height="<%= logo["height"] || 24 %>" alt="<%= h(logo["alt"]) %>">
+<%- end -%>
+<%- if logo && logo["dark"] -%>
+              <img class="VPImage logo dark" src="<%= h(url(logo["dark"])) %>" width="<%= logo["width"] || 24 %>" height="<%= logo["height"] || 24 %>" alt="<%= h(logo["alt"]) %>">
+<%- end -%>
+<%- if site_title -%>
+              <span><%= h(site_title) %></span>
+<%- end -%>
+            </a>
+          </div>
+        </div>
+        <div class="content">
+          <div class="content-body">
+            <div class="VPNavBarSearch search">
+              <button type="button" class="VPNavBarSearchButton" aria-label="Search" aria-keyshortcuts="/ control+k meta+k" aria-controls="vp-search" aria-expanded="false" id="vp-search-button">
+                <span class="vpi-search" aria-hidden="true"></span>
+                <span class="text">Search</span>
+                <span class="keys" aria-hidden="true">
+                  <kbd class="key-cmd">⌘</kbd>
+                  <kbd class="key-ctrl">Ctrl</kbd>
+                  <kbd>K</kbd>
+                </span>
+              </button>
+            </div>
+            <nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu">
+              <span id="main-nav-aria-label" class="visually-hidden">Main Navigation</span>
+<%- config.nav.each do |item| -%>
+<%= render("nav_link", item: item, link_class: "VPNavBarMenuLink") %>
+<%- end -%>
+<%- if version -%>
+              <span class="VPNavBarMenuLink rp-version"><%= h(version) %></span>
+<%- end -%>
+            </nav>
+            <div class="VPNavBarExtra extra" id="vp-nav-extra">
+              <button type="button" class="button" id="vp-nav-extra-button" aria-haspopup="true" aria-expanded="false" aria-controls="vp-nav-extra-menu" aria-label="extra navigation">
+                <span class="vpi-more-horizontal icon" aria-hidden="true"></span>
+              </button>
+              <div class="menu vp-menu-transition" id="vp-nav-extra-menu" aria-hidden="true">
+                <div class="VPMenu">
+                  <div class="group">
+                    <div class="item appearance">
+                      <p class="label"><%= h(label(:appearance_menu, "Appearance")) %></p>
+                      <div class="action appearance-action">
+<%= render("appearance_switch") %>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="group">
+                    <div class="item social-links">
+<%= render("social_links", variant: "extra", wrapper: "VPSocialLinks VPNavBarExtraSocialLinks social-links-list") %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="VPNavBarAppearance appearance">
+<%= render("appearance_switch") %>
+            </div>
+<%= render("social_links", variant: "navbar", wrapper: "VPSocialLinks VPNavBarSocialLinks social-links") %>
+            <button type="button" class="VPNavBarHamburger hamburger" id="vp-nav-hamburger" aria-label="mobile navigation" aria-expanded="false" aria-controls="VPNavScreen">
+              <span class="container">
+                <span class="top"></span>
+                <span class="middle"></span>
+                <span class="bottom"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="divider">
+      <div class="divider-line"></div>
+    </div>
+  </div>
+  <div class="VPNavScreen" id="VPNavScreen" hidden>
+    <div class="container">
+      <nav class="VPNavScreenMenu">
+<%- config.nav.each do |item| -%>
+<%= render("nav_link", item: item, link_class: "VPNavScreenMenuLink") %>
+<%- end -%>
+      </nav>
+      <div class="VPNavScreenAppearance appearance">
+        <p class="text"><%= h(label(:appearance_menu, "Appearance")) %></p>
+<%= render("appearance_switch") %>
+      </div>
+<%= render("social_links", variant: "screen", wrapper: "VPSocialLinks VPNavScreenSocialLinks social-links") %>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,26 @@
+<aside class="VPSidebar" id="vp-sidebar">
+  <div class="curtain"></div>
+  <nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1">
+    <span class="visually-hidden" id="sidebar-aria-label">Sidebar Navigation</span>
+<%- generator.sidebar_groups.each do |group| -%>
+<%- has_active = group[:items].any? { |node| contains_active?(node) } -%>
+<%- collapsed = group[:collapsed] && !has_active -%>
+    <div class="group no-transition">
+      <section class="VPSidebarItem level-0 collapsible<%= " has-active" if has_active %><%= " collapsed" if collapsed %>" data-vp-sidebar-group data-collection="<%= h(group[:collection]) %>">
+        <div class="item" role="button" tabindex="0" aria-expanded="<%= !collapsed %>">
+          <div class="indicator"></div>
+          <h2 class="text"><%= h(group[:title]) %></h2>
+          <div class="caret" role="button" aria-label="toggle section" tabindex="0" aria-expanded="<%= !collapsed %>">
+            <span class="vpi-chevron-right caret-icon"></span>
+          </div>
+        </div>
+        <div class="items">
+<%- group[:items].each do |node| -%>
+<%= sidebar_node(node, 1) %>
+<%- end -%>
+        </div>
+      </section>
+    </div>
+<%- end -%>
+  </nav>
+</aside>

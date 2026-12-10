@@ -1,0 +1,9 @@
+module Sample
+  def self.chat: (?model: String?) -> Sample::Chat
+
+  class Chat
+    def ask: (String message) -> Sample::Reply
+    def with_tool: (untyped tool) -> self
+    def ask_with: (untyped tool, String message) -> Sample::Reply
+  end
+end

@@ -1,0 +1,43 @@
+<%- edit = edit_link -%>
+<%- updated = last_updated -%>
+<%- previous_page, next_page = pager -%>
+<footer class="VPDocFooter">
+<%- if edit || updated -%>
+  <div class="edit-info">
+<%- if edit -%>
+    <div class="edit-link">
+      <a class="VPLink link vp-external-link-icon no-icon edit-link-button" href="<%= h(edit) %>" target="_blank" rel="noreferrer">
+        <span class="vpi-square-pen edit-link-icon"></span>
+        <%= h(label(:edit_link, page.kind == :class ? "View source on GitHub" : "Edit this page on GitHub")) %>
+      </a>
+    </div>
+<%- end -%>
+<%- if updated -%>
+    <div class="last-updated">
+      <p class="VPLastUpdated"><%= h(label(:last_updated, "Last updated")) %>: <time datetime="<%= h(updated) %>" lang="en-US" data-vp-last-updated><%= h(updated) %></time></p>
+    </div>
+<%- end -%>
+  </div>
+<%- end -%>
+<%- if previous_page || next_page -%>
+  <nav class="prev-next" aria-labelledby="doc-footer-aria-label">
+    <span class="visually-hidden" id="doc-footer-aria-label">Pager</span>
+    <div class="pager">
+<%- if previous_page -%>
+      <a class="VPLink link pager-link prev" href="<%= h(url(previous_page[0])) %>" data-turbo-frame="vp-content-frame" data-turbo-action="advance">
+        <span class="desc"><%= h(label(:previous_page, "Previous page")) %></span>
+        <span class="title"><%= h(previous_page[1]) %></span>
+      </a>
+<%- end -%>
+    </div>
+    <div class="pager">
+<%- if next_page -%>
+      <a class="VPLink link pager-link next" href="<%= h(url(next_page[0])) %>" data-turbo-frame="vp-content-frame" data-turbo-action="advance">
+        <span class="desc"><%= h(label(:next_page, "Next page")) %></span>
+        <span class="title"><%= h(next_page[1]) %></span>
+      </a>
+<%- end -%>
+    </div>
+  </nav>
+<%- end -%>
+</footer>

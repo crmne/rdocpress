@@ -1,0 +1,4 @@
+{
+  "name": "rdocpress",
+  "build": { "dockerfile": "Dockerfile" }
+}

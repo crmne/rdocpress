@@ -1,0 +1,212 @@
+/* rdocpress: styles for API pages, on top of the VitePress theme. */
+
+.rp-api-kind {
+  margin-bottom: 8px;
+}
+
+.vp-doc h1.rp-api-title {
+  margin-top: 0;
+  word-break: break-word;
+}
+
+.rp-badge {
+  display: inline-block;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 0 10px;
+  line-height: 22px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+}
+
+.rp-badge-module {
+  color: var(--vp-c-tip-1, var(--vp-c-green-1));
+  background-color: var(--vp-c-tip-soft, var(--vp-c-green-soft));
+}
+
+.rp-badge-rw {
+  color: var(--vp-c-text-2);
+  background-color: var(--vp-c-default-soft);
+  font-family: var(--vp-font-family-base);
+  font-size: 11px;
+  line-height: 20px;
+}
+
+.vp-doc .rp-api-facts {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 24px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: var(--vp-c-bg-soft);
+  font-size: 14px;
+}
+
+.vp-doc .rp-api-facts > div {
+  display: flex;
+  gap: 12px;
+}
+
+.vp-doc .rp-api-facts dt {
+  flex: 0 0 88px;
+  color: var(--vp-c-text-2);
+  font-weight: 500;
+}
+
+.vp-doc .rp-api-facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.vp-doc .rp-constants {
+  margin: 16px 0;
+}
+
+.vp-doc .rp-constant {
+  padding: 12px 0;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc .rp-constant dt {
+  font-weight: 600;
+}
+
+.vp-doc .rp-constant dd {
+  margin: 4px 0 0;
+}
+
+.vp-doc .rp-constant dd > :first-child,
+.vp-doc .rp-member > p:first-of-type {
+  margin-top: 0;
+}
+
+.vp-doc .rp-member {
+  padding-top: 8px;
+}
+
+.vp-doc .rp-member + .rp-member {
+  margin-top: 24px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc h3.rp-member-name {
+  margin-top: 16px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 18px;
+  word-break: break-word;
+}
+
+.vp-doc .rp-signature {
+  margin: 12px 0 16px;
+}
+
+.vp-doc .rp-signature pre.highlight {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vp-doc .rp-type-signature {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc .rp-type-signature code {
+  white-space: pre-wrap;
+}
+
+.vp-doc .rp-missing {
+  color: var(--vp-c-text-3);
+  font-style: italic;
+}
+
+.vp-doc .rp-aliases,
+.vp-doc .rp-calls-super,
+.vp-doc .rp-mixin-from {
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc details.rp-source {
+  margin: 16px 0 0;
+}
+
+.vp-doc details.rp-source > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vp-c-text-2);
+  transition: color 0.25s;
+}
+
+.vp-doc details.rp-source > summary::-webkit-details-marker {
+  display: none;
+}
+
+.vp-doc details.rp-source > summary:hover {
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .rp-source-caret {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.25s;
+}
+
+.vp-doc details.rp-source[open] .rp-source-caret {
+  transform: rotate(90deg);
+}
+
+.vp-doc .rp-source-link {
+  margin-left: 8px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Names in code that link to their documentation. */
+.vp-doc .highlight a.rp-code-link {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+
+.vp-doc .highlight a.rp-code-link:hover {
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
+.VPNavBarMenuLink.rp-version {
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+}
+
+.vp-doc .rp-member-meta {
+  margin: 8px 0 12px;
+}
+
+.vp-doc .rp-more-files {
+  margin-top: 4px;
+}
+
+.vp-doc .rp-more-files > summary {
+  cursor: pointer;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+}
+
+.vp-doc .rp-more-files[open] > summary {
+  margin-bottom: 4px;
+}

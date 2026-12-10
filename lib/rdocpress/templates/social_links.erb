@@ -1,0 +1,27 @@
+<%- repo = config.github_star? ? config.github_repository : nil -%>
+<div class="<%= wrapper %>">
+<%- if repo -%>
+  <div class="VPNavBarStar<%= " VPNavScreenStar" if variant == "screen" %>"<%= ' id="vp-nav-star"' if variant == "navbar" %>>
+    <a class="VPLink link no-icon VPNavBarStarLink<%= " VPNavScreenStarLink" if variant == "screen" %>" href="https://github.com/<%= h(repo) %>" aria-label="Star <%= h(repo) %> on GitHub" target="_blank" rel="noreferrer noopener" data-github-star-repo="<%= h(repo) %>" data-github-star-show-count="true">
+      <span class="VPNavBarStarIcon vpi-social-github" aria-hidden="true"></span>
+      <span class="VPNavBarStarText"><%= h(config.dig("github_star", "text") || "Star") %></span>
+      <span class="VPNavBarStarCount" aria-hidden="true" hidden></span>
+    </a>
+  </div>
+<%- end -%>
+<%- if (sponsor = sponsor_settings) -%>
+  <div class="VPNavBarStar<%= " VPNavScreenStar" if variant == "screen" %> VPNavBarSponsor"<%= ' id="vp-nav-sponsor"' if variant == "navbar" %>>
+    <a class="VPLink link no-icon VPNavBarStarLink<%= " VPNavScreenStarLink" if variant == "screen" %> VPNavBarSponsorLink" href="<%= h(sponsor[:url]) %>" aria-label="<%= h(sponsor[:label]) %>" target="_blank" rel="noreferrer noopener">
+      <span class="VPNavBarStarIcon VPNavBarSponsorIcon" aria-hidden="true">
+<%= render("sponsor_heart") %>
+      </span>
+      <span class="VPNavBarStarText"><%= h(sponsor[:text]) %></span>
+    </a>
+  </div>
+<%- end -%>
+<%- config.social_links.each do |social| -%>
+<%- icon = social["icon"].to_s -%>
+<%- next if repo && icon.downcase == "github" -%>
+  <a class="VPSocialLink no-icon" href="<%= h(social["link"] || social["url"]) %>" aria-label="<%= h(social["label"] || icon) %>" target="_blank" rel="me noopener"><span class="vpi-social-<%= h(icon) %>"></span></a>
+<%- end -%>
+</div>

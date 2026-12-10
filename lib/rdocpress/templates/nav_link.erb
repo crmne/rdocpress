@@ -1,0 +1,5 @@
+<%- link = item["link"] || item["url"] -%>
+<%- external = link.to_s.match?(%r{\A[a-z]+://}i) -%>
+<a class="VPLink link <%= link_class %><%= " active" if nav_active?(item) %>" href="<%= h(url(link)) %>" data-vp-nav-link<%= %( data-collections="#{h(Array(item["collections"]).join("|"))}") if item["collections"] %><%= ' target="_blank" rel="noreferrer"' if external %>>
+  <span><%= h(item["title"] || item["text"]) %></span>
+</a>
