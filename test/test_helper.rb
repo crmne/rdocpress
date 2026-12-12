@@ -3,7 +3,13 @@
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 require "rdocpress"
 require "minitest/autorun"
+
+# Builds never ask GitHub for star counts.
+ENV["RDOCPRESS_OFFLINE"] = "1"
 require "tmpdir"
+# Social cards are cached outside the fixture.
+ENV["RDOCPRESS_CACHE_DIR"] = Dir.mktmpdir("rdocpress-cache")
+Minitest.after_run { FileUtils.rm_rf(ENV.fetch("RDOCPRESS_CACHE_DIR")) }
 require "nokogiri"
 
 module RdocpressTest
@@ -34,8 +40,10 @@ module RdocpressTest
 
   # The sample fixture built with +settings+ as its .rdocpress.yml, once per
   # settings; returns the output directory.
-  def self.sample_docs_with(settings)
-    (@sample_docs_with ||= {})[settings] ||= begin
+  # Builds the fixture with +settings+ and any +extra+ files from
+  # fixtures/sample/extra, which other builds leave out.
+  def self.sample_docs_with(settings, extra: [])
+    (@sample_docs_with ||= {})[[settings, extra]] ||= begin
       dir = Dir.mktmpdir("rdocpress-test")
       Minitest.after_run { FileUtils.rm_rf(dir) }
       config = File.join(dir, "rdocpress.yml")
@@ -44,7 +52,7 @@ module RdocpressTest
       Dir.chdir(FIXTURE) do
         options = RDoc::Options.load_options
         options.parse(["-f", "rdocpress", "-q", "-o", output, "--rdocpress-config", config, "--main", "README.md",
-                       "README.md", "docs", "lib", "sig"])
+                       "README.md", "docs", "lib", "sig", *extra.map { |file| "extra/#{file}" }])
         RDoc::RDoc.new.document(options)
       end
       output

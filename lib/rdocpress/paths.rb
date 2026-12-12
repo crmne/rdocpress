@@ -114,6 +114,15 @@ module Rdocpress
       return value unless source
       return value if from_source == from_output && !@outputs.key?(source)
 
+      # Above the docs root, such as another version's docs: the same path
+      # from the root, from the page's new folder.
+      if source.start_with?("../")
+        depth = File.dirname(from_output).split("/").count { |part| part != "." }
+        href = ("../" * depth) + source
+        href += "?#{query}" if query
+        return anchor ? "#{href}##{anchor}" : href
+      end
+
       href = self.class.relative(from_output, output(source), folders: @folders)
       href += "?#{query}" if query
       anchor ? "#{href}##{anchor}" : href
@@ -122,15 +131,21 @@ module Rdocpress
     private
 
     # The path from the site root that +target+, a link on the page at
-    # +from_source+, points at; nil if it leaves the site.
+    # +from_source+, points at. A path above the root starts with ../.
     def resolve(target, from_source)
       parts = File.dirname(from_source).split("/").reject { |part| part == "." }
+      above = 0
       target.split("/").each do |part|
         case part
         when "", "." then next
-        when ".." then return nil if parts.pop.nil?
+        when ".." then parts.empty? ? above += 1 : parts.pop
         else parts << part
         end
+      end
+      if above.positive?
+        rest = parts.join("/")
+        rest += "/" if target.end_with?("/") && !rest.empty?
+        return ("../" * above) + rest
       end
       path = parts.join("/")
       path = "#{path}/index.html" if target.end_with?("/") && !path.empty?

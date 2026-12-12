@@ -54,11 +54,19 @@ class PathsTest < Minitest::Test
     assert_equal "guide/", items.find { |item| item["title"] == "Guide" }["url"]
     assert_equal "api/Sample/Chat.html#method-i-with_tool",
                  items.find { |item| item["title"] == "Sample::Chat#with_tool" }["url"]
-    assert_includes read("llms.txt"), "- [Guide](guide.md)"
+    assert_includes read("llms.txt"), "- [Guide](guide/)"
   end
 
   def test_redirects_send_old_addresses_on
     assert_includes read("old/guide/index.html"), %(url=../../guide/")
     assert_includes read("api/index.html"), %(url=Sample.html")
+  end
+
+  def test_links_above_the_root_keep_pointing_there_from_a_moved_page
+    paths = Rdocpress::Paths.new({ "docs/a/chat_md.html" => "chat/index.html" }, folders: true)
+    html = %(<html><head></head><body><a href="../../../">stable</a><a href="../../../v1/chat/">v1</a></body></html>)
+    links = Nokogiri::HTML5(paths.relink_html(html, from_source: "docs/a/chat_md.html", from_output: "chat/index.html"))
+                    .css("a").map { |a| a["href"] }
+    assert_equal ["../../", "../../v1/chat/"], links
   end
 end

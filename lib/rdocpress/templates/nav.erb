@@ -32,11 +32,24 @@
             </div>
             <nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu">
               <span id="main-nav-aria-label" class="visually-hidden">Main Navigation</span>
-<%- config.nav.each do |item| -%>
+<%- config.navigation.each do |item| -%>
 <%= render("nav_link", item: item, link_class: "VPNavBarMenuLink") %>
 <%- end -%>
-<%- if version -%>
-              <span class="VPNavBarMenuLink rp-version"><%= h(version) %></span>
+<%= render("nav_cta", variant: "Bar") %>
+<%- if (versions = versions_menu) -%>
+              <div class="VPVersionSelector" id="vp-version-selector">
+                <button type="button" class="button" id="vp-version-button" aria-haspopup="true" aria-expanded="false" aria-controls="vp-version-menu">
+                  <span class="text">
+                    <span><%= h(versions[:label]) %></span>
+                    <span class="vpi-chevron-down text-icon"></span>
+                  </span>
+                </button>
+                <div class="menu" id="vp-version-menu" hidden>
+<%- versions[:items].each do |item| -%>
+                  <a class="VPLink link<%= " vp-external-link-icon" if item[:external] %>" href="<%= h(item[:url]) %>"<%= ' target="_blank" rel="noreferrer"' if item[:external] %>><span><%= h(item[:title]) %></span></a>
+<%- end -%>
+                </div>
+              </div>
 <%- end -%>
             </nav>
             <div class="VPNavBarExtra extra" id="vp-nav-extra">
@@ -83,10 +96,26 @@
   <div class="VPNavScreen" id="VPNavScreen" hidden>
     <div class="container">
       <nav class="VPNavScreenMenu">
-<%- config.nav.each do |item| -%>
+<%- config.navigation.each do |item| -%>
 <%= render("nav_link", item: item, link_class: "VPNavScreenMenuLink") %>
 <%- end -%>
+<%= render("nav_cta", variant: "Screen") %>
       </nav>
+<%- if (versions = versions_menu) -%>
+      <div class="VPNavScreenVersion VPNavScreenMenuGroup version" id="vp-nav-screen-version-group">
+        <button type="button" class="button" id="vp-nav-screen-version-button" aria-controls="vp-nav-screen-version-items" aria-expanded="false">
+          <span class="button-text"><%= h(versions[:label]) %></span>
+          <span class="vpi-plus button-icon" aria-hidden="true"></span>
+        </button>
+        <div class="items" id="vp-nav-screen-version-items" aria-hidden="true">
+<%- versions[:items].each do |item| -%>
+          <div class="item">
+            <a class="VPLink link VPNavScreenVersionLink<%= " active" if item[:active] %><%= " vp-external-link-icon" if item[:external] %>" href="<%= h(item[:url]) %>"<%= ' target="_blank" rel="noreferrer"' if item[:external] %>><span><%= h(item[:title]) %></span></a>
+          </div>
+<%- end -%>
+        </div>
+      </div>
+<%- end -%>
       <div class="VPNavScreenAppearance appearance">
         <p class="text"><%= h(label(:appearance_menu, "Appearance")) %></p>
 <%= render("appearance_switch") %>

@@ -12,6 +12,8 @@ module Rdocpress
   autoload :CodeLinker, "rdocpress/code_linker"
   autoload :HtmlFilter, "rdocpress/html_filter"
   autoload :Paths, "rdocpress/paths"
+  autoload :SEO, "rdocpress/seo"
+  autoload :SocialCards, "rdocpress/social_cards"
   autoload :View, "rdocpress/view"
 end
 

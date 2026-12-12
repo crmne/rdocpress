@@ -59,13 +59,25 @@ class GeneratorTest < Minitest::Test
     assert_equal "Sample/Chat.html#method-i-with_tool", items.find { |i| i["title"] == "Sample::Chat#with_tool" }["url"]
   end
 
-  def test_llms_txt_links_markdown_copies
+  def test_llms_txt_lists_pages_in_sidebar_order
     llms = File.read(File.join(sample_docs.first, "llms.txt"))
-    assert_includes llms, "- [Guide](docs/guide_md.md)"
-    assert_includes llms, "- [Sample::Chat](Sample/Chat.md): A conversation."
+    assert_includes llms, "## Overview\n\n- [Introduction](index.html): A sample library."
+    assert_includes llms, "## Guide\n\n- [Guide](docs/guide_md.html)"
+    assert_includes llms, "- [Sample::Chat](Sample/Chat.html): A conversation"
+    assert_includes llms, "- [Complete documentation](llms-full.txt)"
+  end
+
+  def test_llms_full_txt_holds_every_page
+    full = File.read(File.join(sample_docs.first, "llms-full.txt"))
+    assert_includes full, "# Guide\n\nCanonical URL: docs/guide_md.html\n\n## Installing"
+    assert_includes full, "# Sample::Chat\n\nCanonical URL: Sample/Chat.html"
   end
 
   def test_a_written_link_to_the_main_page_reaches_it
     assert page("docs/guide_md.html").at_css(%(.vp-doc a[href="../index.html"])), "link to README.md"
+  end
+
+  def test_a_page_is_described_by_its_first_paragraph
+    assert_equal "A sample library.", page("index.html").at_css("meta[name=description]")["content"]
   end
 end

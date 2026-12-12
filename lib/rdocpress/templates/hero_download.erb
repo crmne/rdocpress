@@ -1,0 +1,49 @@
+<%-
+  # An app's install block: a tab for each system configured, the visitor's
+  # own selected by the theme's script. Linux shows its command with Copy;
+  # macOS and Windows a download button and, if set, a Homebrew or winget
+  # line. {version} in any value becomes download_version.
+  version = download_version(download)
+  expand = ->(value) { value&.to_s&.gsub("{version}", version) }
+  systems = []
+  systems << "linux" if download["linux_command"]
+  systems << "macos" if download["macos"] || download["macos_command"]
+  systems << "windows" if download["windows"] || download["windows_command"]
+  names = { "linux" => "Linux", "macos" => "macOS", "windows" => "Windows" }
+-%>
+<%- unless systems.empty? -%>
+<div class="VPHeroInstall VPHeroDownloadTabs" data-vp-download>
+  <div class="VPHeroDownloadTabList" role="radiogroup" aria-label="Your system">
+<%- systems.each_with_index do |os, index| -%>
+    <input class="VPHeroDownloadTabInput" type="radio" name="<%= h(id) %>" id="<%= h(id) %>-<%= os %>" value="<%= os %>"<%= " checked" if index.zero? %>>
+    <label class="VPHeroDownloadTab" for="<%= h(id) %>-<%= os %>"><%= names[os] %></label>
+<%- end -%>
+  </div>
+<%- systems.each do |os| -%>
+  <div class="VPHeroDownloadPanel" data-os="<%= os %>">
+<%- if os == "linux" -%>
+    <div class="VPHeroInstallLine">
+      <code class="VPHeroInstallCommand"><span class="VPHeroInstallPrompt" aria-hidden="true">$</span><%= install_command_html(expand.call(download["linux_command"])) %></code>
+      <button type="button" class="VPHeroInstallCopy" data-vp-hero-copy aria-label="Copy the Linux install command">Copy</button>
+    </div>
+<%- else -%>
+<%-
+    link = expand.call(download[os])
+    command = expand.call(download["#{os}_command"])
+    text = expand.call(download["#{os}_label"] || (os == "macos" ? "Download for Mac" : "Download for Windows"))
+    arm = os == "windows" ? expand.call(download["windows_arm"]) : nil
+-%>
+<%- if link -%>
+    <a class="VPButton medium brand VPHeroDownloadButton" href="<%= h(link) %>"<%= %( data-arm-href="#{h(arm)}") if arm %>><%= h(text) %></a>
+<%- end -%>
+<%- if command -%>
+    <div class="VPHeroInstallLine">
+      <code class="VPHeroInstallCommand"><span class="VPHeroInstallPrompt" aria-hidden="true">$</span><%= install_command_html(command) %></code>
+      <button type="button" class="VPHeroInstallCopy" data-vp-hero-copy aria-label="Copy the <%= names[os] %> install command">Copy</button>
+    </div>
+<%- end -%>
+<%- end -%>
+  </div>
+<%- end -%>
+</div>
+<%- end -%>

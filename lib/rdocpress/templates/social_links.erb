@@ -22,6 +22,6 @@
 <%- config.social_links.each do |social| -%>
 <%- icon = social["icon"].to_s -%>
 <%- next if repo && icon.downcase == "github" -%>
-  <a class="VPSocialLink no-icon" href="<%= h(social["link"] || social["url"]) %>" aria-label="<%= h(social["label"] || icon) %>" target="_blank" rel="me noopener"><span class="vpi-social-<%= h(icon) %>"></span></a>
+  <a class="VPSocialLink no-icon" href="<%= h(social["url"] || social["link"]) %>" aria-label="<%= h(social["label"] || icon) %>" target="_blank" rel="me noopener"><%= social["icon_svg"] || %(<span class="vpi-social-#{h(icon)}"></span>) %></a>
 <%- end -%>
 </div>

@@ -1,0 +1,33 @@
+<%#
+  The global footer's text, as Jekyll VitePress's footer_content.html writes
+  it: footer.message, then footer.brands and footer.more, then
+  footer.copyright, which footer.built_with follows on the same line with
+  "Docs built with rdocpress".
+-%>
+<%- if footer["message"] -%>
+          <p class="message"><%= footer["message"] %></p>
+<%- end -%>
+<%- brands = Array(footer["brands"]).select { |brand| brand.is_a?(Hash) } -%>
+<%- more = footer["more"].is_a?(Hash) ? footer["more"] : nil -%>
+<%- if brands.any? || more || footer["copyright"] || footer["built_with"] -%>
+          <p class="copyright">
+<%- if brands.any? || more -%>
+            <span class="footer-brand-links">
+<%- brands.each do |brand| -%>
+<%- logo = brand["logo"] -%>
+<%- light = logo.is_a?(Hash) ? logo["light"] || logo["default"] : logo -%>
+<%- dark = logo.is_a?(Hash) ? logo["dark"] || light : light -%>
+              <a href="<%= h(url(brand["url"])) %>" class="footer-brand-link" target="_blank" rel="noreferrer"<%= %( style="--footer-brand-logo-height: #{Integer(brand['height'])}px") if brand["height"] %>><%- if logo.is_a?(Hash) -%><img class="footer-brand-logo theme-image light" src="<%= h(url(light)) %>" alt="<%= h(brand["name"]) %>"><img class="footer-brand-logo theme-image dark" src="<%= h(url(dark)) %>" alt="<%= h(brand["name"]) %>"><%- elsif logo -%><img class="footer-brand-logo" src="<%= h(url(light)) %>" alt="<%= h(brand["name"]) %>"><%- else -%><%= h(brand["name"]) %><%- end -%></a>
+<%- end -%>
+<%- if more -%>
+              <a href="<%= h(url(more["url"])) %>" target="_blank" rel="noreferrer"<%= %( aria-label="#{h(more['label'])}") if more["label"] %>><%= h(more["text"] || "and more") %></a>
+<%- end -%>
+            </span><%= "<br>" if footer["copyright"] || footer["built_with"] %>
+<%- end -%>
+<%- if footer["built_with"] -%>
+            <span class="footer-built-with"><%= "#{footer['copyright']} " if footer["copyright"] %>Docs built with <a href="https://rdocpress.dev" target="_blank" rel="noreferrer">rdocpress</a>.</span>
+<%- elsif footer["copyright"] -%>
+            <%= footer["copyright"] %>
+<%- end -%>
+          </p>
+<%- end -%>

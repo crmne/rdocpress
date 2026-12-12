@@ -1,0 +1,105 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Copies the Jekyll VitePress Theme's CSS, JavaScript, fonts and images that
+# rdocpress uses from one of its releases, and the social card drawing code
+# with its fonts, and records their checksums in
+# lib/rdocpress/assets/theme.json, which test/theme_assets_test.rb checks.
+# rdocpress ports the theme's markup to ERB by hand; these files it uses as
+# they are. Usage: script/sync-theme v1.15.1, or the path of a theme checkout
+# to copy work that isn't released yet.
+
+require "digest"
+require "fileutils"
+require "json"
+require "open-uri"
+require "rubygems/package"
+require "shellwords"
+require "tmpdir"
+require "zlib"
+
+REPOSITORY = "crmne/jekyll-vitepress-theme"
+ROOT = File.expand_path("../lib/rdocpress", __dir__)
+ASSETS = File.join(ROOT, "assets")
+MANIFEST = File.join(ASSETS, "theme.json")
+# The theme's files rdocpress uses, as paths under its assets/.
+FILES = %w[
+  css/inter.css css/vitepress-core.css css/vitepress-components.css css/vitepress-overrides.css css/vp-icons.css
+  js/vitepress-theme.js vendor/turbo.js
+  images/theme/vitepress-logo-mini.svg
+].freeze
+FONT_DIR = "fonts/inter"
+# The theme's Ruby that rdocpress runs as it is, moved into the Rdocpress
+# module: { theme path => path under lib/rdocpress }.
+CODE = { "lib/jekyll/vitepress_theme/social_cards/drawing.rb" => "social_cards/drawing.rb" }.freeze
+CODE_FONTS = "lib/jekyll/vitepress_theme/social_cards/fonts"
+
+# The theme's module Jekyll::VitePressTheme::X as Rdocpress::X.
+def rdocpress_namespace(source, from)
+  head = source[/\A.*?(?=^module Jekyll$)/m] or abort "#{from} isn't in module Jekyll"
+  body = source[/^module Jekyll\n  module VitePressTheme\n(.*)^  end\nend\n\z/m, 1] or
+    abort "#{from} isn't in module Jekyll::VitePressTheme"
+  "#{head}# Copied from Jekyll VitePress by script/sync-theme: change it there.\nmodule Rdocpress\n#{body.gsub(/^  /, '')}end\n"
+end
+
+tag = ARGV.fetch(0) { abort "Usage: script/sync-theme <release tag, such as v1.15.1, or a theme checkout>" }
+
+def copy_theme(tag, dir)
+  checksums = {}
+  source = File.join(dir, "assets")
+  fonts = Dir.children(File.join(source, FONT_DIR)).sort.map { |name| File.join(FONT_DIR, name) }
+  (FILES + fonts).each do |file|
+    from = File.join(source, file)
+    abort "#{tag} has no assets/#{file}" unless File.file?(from)
+
+    to = File.join(ASSETS, file)
+    FileUtils.mkdir_p(File.dirname(to))
+    FileUtils.cp(from, to)
+    checksums[file] = Digest::SHA256.file(to).hexdigest
+  end
+
+  code = {}
+  CODE.each do |from, to|
+    path = File.join(dir, from)
+    abort "#{tag} has no #{from}" unless File.file?(path)
+
+    target = File.join(ROOT, to)
+    FileUtils.mkdir_p(File.dirname(target))
+    File.write(target, rdocpress_namespace(File.read(path), from))
+    code[to] = Digest::SHA256.file(target).hexdigest
+  end
+  font_dir = File.join(dir, CODE_FONTS)
+  abort "#{tag} has no #{CODE_FONTS}" unless File.directory?(font_dir)
+  Dir.children(font_dir).sort.each do |name|
+    to = File.join("social_cards", "fonts", name)
+    FileUtils.mkdir_p(File.join(ROOT, File.dirname(to)))
+    FileUtils.cp(File.join(font_dir, name), File.join(ROOT, to))
+    code[to] = Digest::SHA256.file(File.join(ROOT, to)).hexdigest
+  end
+
+  manifest = { "repository" => REPOSITORY, "release" => tag, "files" => checksums, "code" => code }
+  File.write(MANIFEST, "#{JSON.pretty_generate(manifest)}\n")
+  puts "Copied #{checksums.length + code.length} files from #{REPOSITORY} #{tag}."
+end
+
+if File.directory?(tag)
+  commit = `git -C #{tag.shellescape} rev-parse --short HEAD`.strip
+  dirty = `git -C #{tag.shellescape} status --porcelain`.strip.empty? ? "" : " with uncommitted changes"
+  copy_theme("#{commit}#{dirty}", tag)
+  exit
+end
+
+Dir.mktmpdir do |dir|
+  url = "https://codeload.github.com/#{REPOSITORY}/tar.gz/refs/tags/#{tag}"
+  URI.open(url) do |download|
+    Gem::Package::TarReader.new(Zlib::GzipReader.new(download)).each do |entry|
+      next unless entry.file?
+
+      path = File.join(dir, entry.full_name.split("/", 2).last)
+      FileUtils.mkdir_p(File.dirname(path))
+      File.binwrite(path, entry.read)
+    end
+  end
+
+  copy_theme(tag, dir)
+end

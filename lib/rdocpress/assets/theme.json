@@ -1,0 +1,36 @@
+{
+  "repository": "crmne/jekyll-vitepress-theme",
+  "release": "ac2c4c5",
+  "files": {
+    "css/inter.css": "8ea0b9b3c804e2a0c230ce0fa1894f79669847e2172191bb93e7af3be490e647",
+    "css/vitepress-core.css": "62faccaaedb548952e2f4597960c8274e0a6cabd58e1b275c0e5e63eb02b8ae1",
+    "css/vitepress-components.css": "5998ec0587b26ef405feeae7da0074d0c65a53ab7c7cf9dedd4c61c4900ed156",
+    "css/vitepress-overrides.css": "d901773d10349585b150461bbe71016ae801a7f83a8e6cc735c15f41250dc164",
+    "css/vp-icons.css": "c3c21c5cdd8272288a9c12b3abd7f5989d3693cdfb2c3abcb243716729c52254",
+    "js/vitepress-theme.js": "90ef0c3c4ffbb0c0beb5cdbd4ce2fcf19a6d77ae1ed953d656fd956548cf3f7f",
+    "vendor/turbo.js": "f9e09e3a3093874fe56d5341ca3594ac959f8b097c9b6171a5b37838da3aec81",
+    "images/theme/vitepress-logo-mini.svg": "4d0e973c443f96b4b8b2be366b5ad87d1a63578937a42ae0da9c4913bc09e902",
+    "fonts/inter/LICENSE.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+    "fonts/inter/inter-italic-cyrillic-ext.woff2": "4ee1c3b9f5a9e1e6d0de25553e221995286c4f414d966ff88b044edbd2e2b44d",
+    "fonts/inter/inter-italic-cyrillic.woff2": "cd3d9beabd6f8b1fe8726281516753faf2b6abbc1b0c22e68d148f81a597d9eb",
+    "fonts/inter/inter-italic-greek-ext.woff2": "f21ed36275ab20b74f0301ca70abf63cc3ab7addd294665486f946a09465e243",
+    "fonts/inter/inter-italic-greek.woff2": "94fd1ce2533a7db49fac13877633836edee820d2af40a0f1929d30c06e9dcacb",
+    "fonts/inter/inter-italic-latin-ext.woff2": "cd92c8740f77f482bcd39e831fa7b1445589e9203cc9edb39fd49435d8976257",
+    "fonts/inter/inter-italic-latin.woff2": "c58f9d530baa7e96355f444502eca739d5eefa0f328f3d635b73648373214629",
+    "fonts/inter/inter-italic-vietnamese.woff2": "d102ea2c86a59e30a0c647a30791e251bf6701492a50549d1cdcf8a643fbbc98",
+    "fonts/inter/inter-normal-cyrillic-ext.woff2": "e3a8d2d7497a325b85c2e0c9d931ba1741415d23d1f828ebc5ce8c116dab44e8",
+    "fonts/inter/inter-normal-cyrillic.woff2": "e1dea13a93c69f52837e370541ffe132508352666e9288ab910f2c422f4b9b50",
+    "fonts/inter/inter-normal-greek-ext.woff2": "e0f32d9ee75a83f4031e1a7bc8926f962278e282d3535be7d8dbeb3bd62914b5",
+    "fonts/inter/inter-normal-greek.woff2": "93c5ac80e25cda1cf289206c724027eeb187c9d398106f0079a912cbe80616ce",
+    "fonts/inter/inter-normal-latin-ext.woff2": "5e6d4fe9d9f4bff8b2a2469d25ab19576bb85331e22c6ed51398e16f95d56a9c",
+    "fonts/inter/inter-normal-latin.woff2": "2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa",
+    "fonts/inter/inter-normal-vietnamese.woff2": "935ab355938e6cd9b5fa39f2c3250ee16f3b08807c65dc4162356b50dbc8c7a2"
+  },
+  "code": {
+    "social_cards/drawing.rb": "95a55d305737aa06d2fdd5a82e90e69b62c6bbb9f33b5275f73d8dc861437542",
+    "social_cards/fonts/Inter-Bold.ttf": "64427b05c51541bfff2d696b6e188927aa9c297a02762b8ec0229b5b3acf4c57",
+    "social_cards/fonts/Inter-OFL.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+    "social_cards/fonts/Inter-Regular.ttf": "6c5e73e5c139e1014fddfe060b4754646732fca033fb267945027f727801b098",
+    "social_cards/fonts/Inter-SemiBold.ttf": "2971b539cb2419994056c9fe0c035eaef3df2c1e7f299ffc1056399193912613"
+  }
+}

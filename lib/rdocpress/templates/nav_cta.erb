@@ -1,0 +1,5 @@
+<%- if (cta = nav_cta) -%>
+<%- target = cta[:target] || ("_blank" if cta[:external]) -%>
+<%- rel = cta[:rel] || ("noreferrer" if cta[:external]) -%>
+<a class="VPNavCta VPNavCta<%= variant %>" href="<%= h(cta[:url]) %>"<%= %( target="#{h(target)}") if target %><%= %( rel="#{h(rel)}") if rel %><%= %( style="#{h(cta[:style])}") unless cta[:style].empty? %>><%= h(cta[:text]) %></a>
+<%- end -%>

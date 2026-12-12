@@ -1,32 +1,45 @@
 <!DOCTYPE html>
-<html lang="<%= h(config["lang"] || "en-US") %>">
+<html lang="<%= h(settings["lang"] || settings["locale"] || config["lang"] || "en-US") %>">
 <head>
   <meta charset="UTF-8">
+<%- if generator.seo.not_found?(page_url) -%>
+  <base href="<%= h(generator.root_path) %>">
+<%- end -%>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= h(title) %></title>
+<%- if seo -%>
+<%= seo_head %>
+<%- else -%>
 <%- if description -%>
   <meta name="description" content="<%= h(description) %>">
 <%- end -%>
+<%- if (root = generator.root_url) -%>
+  <link rel="canonical" href="<%= h(root + page_url) %>">
+<%- end -%>
+<%- end -%>
   <meta name="generator" content="rdocpress <%= Rdocpress::VERSION %>">
   <meta name="rdocpress-root" content="<%= h(rel_prefix.empty? ? "./" : rel_prefix) %>">
-<%- if config["url"] -%>
-  <link rel="canonical" href="<%= h(config["url"].to_s.sub(%r{/?\z}, "/") + page_url) %>">
-<%- end -%>
-  <%- icon = logo && (logo["favicon"] || logo["light"]) ? url(logo["favicon"] || logo["light"]) : asset("images/theme/vitepress-logo-mini.svg") -%>
+  <%- icons = icon_links -%>
   <script data-turbo-eval="false">
     // Turbo merges each new page's head when it changes the address, and its
     // asset paths differ by folder depth: data-turbo-eval keeps it from
     // running these scripts a second time.
-    // Written from script so its URL is absolute: browsers resolve a relative
-    // icon again when Turbo changes the address.
+    // Written from script so their URLs are absolute: browsers resolve a
+    // relative icon again when Turbo changes the address.
     (function () {
-      var icon = document.createElement('link');
-      icon.rel = 'icon';
-      icon.href = new URL(<%= icon.to_json %>, window.location.href).href;
-      document.head.appendChild(icon);
+      <%= icons.to_json %>.forEach(function (attributes) {
+        var link = document.createElement('link');
+        Object.keys(attributes).forEach(function (name) {
+          link.setAttribute(name, name === 'href' ? new URL(attributes[name], window.location.href).href : attributes[name]);
+        });
+        document.head.appendChild(link);
+      });
     })();
   </script>
-  <noscript><link rel="icon" href="<%= h(icon) %>"></noscript>
+  <noscript><%- icons.each do |attributes| -%><link<%= attributes.map { |name, value| %( #{name}="#{h(value)}") }.join %>><%- end -%></noscript>
+<%- if (app_title = config.dig("branding", "favicon", "app_title")) -%>
+  <meta name="apple-mobile-web-app-title" content="<%= h(app_title) %>">
+<%- end -%>
 <%- fonts_url = config.dig("typography", "google_fonts_url") -%>
 <%- if fonts_url.nil? -%>
   <link rel="preload" href="<%= asset("fonts/inter/inter-normal-latin.woff2") %>" as="font" type="font/woff2" crossorigin>
@@ -35,6 +48,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="<%= h(fonts_url) %>">
+<%- end -%>
+<%- Array(config.dig("typography", "fonts")).select { |font| font.is_a?(Hash) && font["preload"] }.each do |font| -%>
+  <link rel="preload" href="<%= h(url(font["src"])) %>" as="font" type="font/<%= h(font["format"] || "woff2") %>" crossorigin>
+<%- end -%>
+<%- if generator.fonts_css? -%>
+  <link rel="stylesheet" href="<%= asset("css/fonts.css") %>">
 <%- end -%>
   <script data-turbo-eval="false">
     (function() {
@@ -62,22 +81,38 @@
 <%- end -%>
   <link rel="stylesheet" href="<%= asset("css/rouge.css") %>">
   <link rel="stylesheet" href="<%= asset("css/rdocpress.css") %>">
-<%- Array(config["stylesheets"]).each do |sheet| -%>
+<%- (Array(config["stylesheets"]) + Array(page_option("stylesheets"))).each do |sheet| -%>
   <link rel="stylesheet" href="<%= h(url(sheet)) %>">
 <%- end -%>
-<%= head_html %>
+<%- if page_option("turbo") == false -%>
+  <meta name="turbo-visit-control" content="reload">
+<%- end -%>
+<%- if (plausible = config.dig("analytics", "plausible")) -%>
+  <script data-turbo-eval="false" async src="<%= h(plausible) %>"></script>
+  <script data-turbo-eval="false">
+    window.plausible = window.plausible || function() { (plausible.q = plausible.q || []).push(arguments) };
+    plausible.init = plausible.init || function(options) { plausible.o = options || {} };
+    plausible.init();
+  </script>
+<%- end -%>
+<%= hook("head_end") %>
 <%- Array(config["scripts"]).each do |script| -%>
   <script data-turbo-eval="false" src="<%= h(url(script)) %>" defer></script>
+<%- end -%>
+<%- Array(page_option("scripts")).each do |script| -%>
+  <%# A page's own scripts run when Turbo brings the page in, so no data-turbo-eval. -%>
+  <script src="<%= h(url(script)) %>" defer></script>
 <%- end -%>
   <script data-turbo-eval="false" src="<%= asset("js/rdocpress.js") %>" defer></script>
   <script data-turbo-eval="false" src="<%= asset("vendor/turbo.js") %>" defer></script>
   <script data-turbo-eval="false" src="<%= asset("js/vitepress-theme.js") %>" defer></script>
 </head>
-<body data-vp-scroll-offset="134" style="--vp-scroll-offset: 134px;">
+<body data-vp-scroll-offset="<%= config.scroll_offset %>" style="--vp-scroll-offset: <%= config.scroll_offset %>px;">
   <div id="app">
     <div class="Layout rdocpress">
       <span tabindex="-1"></span>
       <a href="#VPContent" class="VPSkipLink visually-hidden"><%= h(label(:skip_to_content, "Skip to content")) %></a>
+<%= version_banner %>
       <div class="VPBackdrop backdrop" id="vp-backdrop"></div>
 <%= render("nav") %>
 <%= render("search") %>
@@ -117,17 +152,24 @@
               <div class="content">
                 <div class="content-container">
                   <main class="main">
-                    <div class="vp-doc external-link-icon-enabled rp-<%= page.kind %>">
-<%- if markdown -%>
+                    <div class="<%= "vp-doc " if markdown_styles? %>external-link-icon-enabled rp-<%= page.kind %>">
+<%- body = content -%>
+<%- auto_title = auto_title(body) -%>
+<%- if auto_title || (markdown && copy_page?) -%>
                       <div class="vp-doc-header">
-<%= render("copy_page") %>
+<%- if auto_title -%>
+                        <h1><%= h(auto_title) %></h1>
+<%- end -%>
+<%= render("copy_page") if markdown && copy_page? %>
                       </div>
+<%- end -%>
+<%- if markdown && copy_page? -%>
                       <textarea class="vp-raw-markdown" style="display:none" aria-hidden="true"><%= h(markdown) %></textarea>
 <%- end -%>
-<%= content %>
+<%= body %>
                     </div>
                   </main>
-<%= render("doc_footer") %>
+<%= render("doc_footer") if doc_footer? %>
                 </div>
               </div>
             </div>
@@ -135,18 +177,14 @@
         </turbo-frame>
 <%- end -%>
       </div>
-<%- if config.footer && (home? || config.footer["show_on_docs"]) -%>
+<%- if footer? -%>
       <footer class="VPFooter<%= " has-sidebar" if sidebar? %>">
         <div class="container">
-<%- if config.footer["message"] -%>
-          <p class="message"><%= config.footer["message"] %></p>
-<%- end -%>
-<%- if config.footer["copyright"] -%>
-          <p class="copyright"><%= config.footer["copyright"] %></p>
-<%- end -%>
+<%= render("footer_content", footer: config.footer) %>
         </div>
       </footer>
 <%- end -%>
+<%= hook("layout_end") %>
     </div>
   </div>
 </body>

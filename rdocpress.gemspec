@@ -13,11 +13,14 @@ Gem::Specification.new do |spec|
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2"
 
-  spec.files = Dir["lib/**/*", "LICENSE", "README.md"]
+  spec.files = Dir["lib/**/*", "exe/*", "LICENSE", "README.md"]
+  spec.bindir = "exe"
+  spec.executables = ["rdocpress"]
   spec.require_paths = ["lib"]
 
   spec.add_dependency "nokogiri", ">= 1.15"
   spec.add_dependency "prism", ">= 1.0"
   spec.add_dependency "rdoc", ">= 7.0"
   spec.add_dependency "rouge", ">= 4.0"
+  spec.add_dependency "webrick", ">= 1.8"
 end

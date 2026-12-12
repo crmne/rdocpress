@@ -4,7 +4,7 @@ VitePress-style documentation for RDoc. It brings the [Jekyll VitePress Theme](h
 
 ```sh
 gem install rdocpress
-rdoc -f rdocpress --main README.md README.md docs lib
+rdoc -f rdocpress --main README.md README.md docs lib   # or: rdocpress build -- README.md docs lib
 ```
 
 ## What you get
@@ -23,124 +23,150 @@ rdoc -f rdocpress --main README.md README.md docs lib
   A name it cannot resolve stays plain text: it never guesses between two classes.
 - **API pages** with badges, inheritance and mixins, constants, attributes, class and instance methods, RBS signatures and collapsible source with a link to GitHub.
 - **Search** over guides, classes and methods, which also works from `file://`.
-- **Copy page and View as Markdown** on every page, and `llms.txt` listing the Markdown copies.
+- **Copy page and View as Markdown** on every page, with `llms.txt` and `llms-full.txt`.
+- **SEO and sharing**: titles, descriptions, canonical links, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt`.
+- **Versions**: stable, next and older major lines, with the version menu and banner.
 - **Edit links and last updated times** from git.
 
 ## Settings
 
-Put a `.rdocpress.yml` in the directory you run `rdoc` from, or pass `--rdocpress-config FILE`:
+rdocpress reads the [Jekyll VitePress Theme's settings](https://jekyll-vitepress.dev/configuration-reference/) under the same names, so a site moving from Jekyll keeps its configuration. Put them in a `.rdocpress.yml` in the directory you run `rdoc` from, or pass `--rdocpress-config FILE`. A `jekyll_vitepress:` block is read too, and what Jekyll keeps in data files goes under `navigation`, `sidebar`, `social_links` and `versions`. [docs/jekyll-vitepress-parity.md](docs/jekyll-vitepress-parity.md) lists every setting and where rdocpress stands on it.
 
 ```yaml
 title: RubyLLM
 description: One beautiful Ruby API for every AI provider.
-github: crmne/ruby_llm       # Star button, edit and source links
-branch: main                 # for those links; defaults to main
-url: https://docs.example.com/   # canonical links
+url: https://rubyllm.com        # canonical links, sitemap.xml, robots.txt
+repository: crmne/ruby_llm      # Star button, edit and source links
 
-logo:
-  light: images/logo.svg     # paths inside the docs, copied with --copy-files
-  dark: images/logo-dark.svg
-  width: 24
-  height: 24
+branding:
+  logo:
+    default: images/logo.svg    # paths inside the docs' static files
+    dark: images/logo-dark.svg
+  site_title: false             # the logo alone
 
-nav:
+navigation:
   - title: Guide
-    link: index.html
-    collections: [guide]     # highlighted on guide pages
+    url: index.html
+    collections: [guide]        # highlighted on guide pages
   - title: API
-    link: RubyLLM.html
-    collections: [api]       # highlighted on API pages
-  - title: Website
-    link: https://rubyllm.com
+    url: RubyLLM.html
+    collections: [api]
+nav_cta: { text: Get started, url: docs/getting-started.md }
 
 social_links:
   - icon: discord
-    link: https://discord.gg/example
+    url: https://discord.gg/example
 
-sidebar:                     # optional; this is the default
+sidebar:                        # optional; this is the default
   - title: Guide
-    collection: guide        # the nav section its pages belong to
+    collection: guide           # the nav section its pages belong to
     pages:
       - README.md
       - page: docs/agents.md
-        children:            # nested under it
-          - docs/durable-agents.md
-      - page: docs/coverage.md
-        title: Coverage      # for pages whose heading is in raw HTML
+        children: [docs/durable-agents.md]
   - title: API Reference
-    api: true                # or a list of class names
-    collapsed: true          # until you're on one of its pages
+    api: true                   # or a list of class names
+    collapsed: true
 
-full_width:                  # pages shown on their own: no sidebar or outline
-  - docs/coverage.md
+pages:                          # each page's front matter, by file
+  README.md:
+    layout: home                # the hero home page, with README below it
+    hero:
+      name: RubyLLM
+      text: One API for ==every== AI provider
+      install: gem install ruby_llm
+      actions: [{ text: Get started, link: docs/getting-started.md }]
+    features:
+      - { title: Chat, details: Talk to any model. }
+  docs/chat.md:
+    permalink: /chat/           # its own address
+    redirect_from: [/guides/chat/]
+    description: Talk to any model.
+    seo: { title: Chat with any LLM in Ruby }
+  docs/coverage.md:
+    layout: page                # full width: no sidebar or outline
+    llms: false
 
-syntax:
-  light_theme: github
-  dark_theme: github.dark
-  file: docs/rouge_themes.rb # Rouge themes of your own, loaded first
-
-typography:
-  body_font_family: "'Inter', sans-serif"
-  code_font_family: "'IBM Plex Mono', monospace"
-  google_fonts_url: https://fonts.googleapis.com/css2?family=...  # false for none
-
-tokens:                      # VitePress CSS variables
-  light: { --vp-c-brand-1: "#B30000" }
-  dark: { --vp-c-brand-1: "#ED3434" }
-
-github_star: { text: Star, show_count: true }
-github_sponsor: { user: crmne, text: Support, label: Support us on GitHub Sponsors }
-gem_downloads: { name: ruby_llm, url: https://rubygems.org/gems/ruby_llm, show_count: true }
-
-stylesheets: [css/site.css]  # paths from the site root
-scripts: [js/site.js]
-head: |                      # HTML for the head; relative URLs are from the site root
-  <link rel="icon" href="images/favicon.ico">
-
-home:                        # optional hero home page, with README below it
-  hero:
-    name: RubyLLM
-    text: One API for ==every== AI provider   # ==text== is highlighted; HTML is allowed
-    tagline: Chat, tools, agents and more
-    install: gem install ruby_llm   # a command, a list, or { command:, label: }
-    sponsor_text: Sponsor           # with install: a Star and Sponsor row
-    badges:                         # a quiet row of links under it
-      - gem_downloads
-      - { text: GitHub trending, value: "#1 repo of the day", link: https://trendshift.io/... }
-    actions:
-      - text: Get started
-        link: docs/getting-started_md.html
-  features:
-    - title: Chat
-      details: Talk to any model.
-
-urls:                        # optional: write pages at nicer addresses
-  pages: ":name/"            # docs/guides/chat.md -> /chat/
-  api: "api/:path"           # Foo::Bar -> /api/Foo/Bar.html
-  overrides:                 # one page somewhere else
-    docs/compare/other.md: compare/other/
-
-redirects:                   # old address: a page file, class, or URL
-  guides/chat: docs/guides/chat.md
+urls:                           # write every page at nicer addresses
+  pages: ":name/"               # docs/guides/chat.md -> /chat/
+  api: "api/:path"              # Foo::Bar -> /api/Foo/Bar.html
+redirects:                      # old address: a page file, class, or URL
   api/: Foo
 
+seo:
+  page_type: TechArticle
+  publisher: { type: Organization, name: RubyLLM, url: https://rubyllm.com }
+  social_cards:                 # a preview image for every page (needs libvips)
+    home_title: "The\n==Ruby AI framework=="
+    fonts: { title: { name: Lora SemiBold, file: fonts/Lora-SemiBold.ttf } }
+llms:
+  title: RubyLLM Documentation
+  full: true                    # llms-full.txt beside llms.txt
+  intro: docs/llms_intro.md     # after the title; {version} is the version documented
+  markdown_links: true          # link each page's .md copy
+  areas: docs/llms_areas.yml    # one llms-<id>.txt per area
+
+syntax: { light_theme: github, dark_theme: github.dark, file: docs/rouge_themes.rb }
+typography: { body_font_family: "'Inter', sans-serif" }
+tokens:                         # VitePress CSS variables
+  light: { --vp-c-brand-1: "#B30000" }
+  dark: { --vp-c-brand-1: "#ED3434" }
+github_star: { text: Star, show_count: true }
+github_sponsor: { user: crmne, text: Sponsor }
+gem_downloads: { name: ruby_llm, show_count: true }
+edit_link: { text: Edit this page }
+last_updated: { text: Last updated, format: "%-d %b %Y" }
 footer:
   message: Released under the MIT License.
-  show_on_docs: false
+  brands:                       # logo links after the message
+    - { name: My Product, url: https://product.example.com, logo: { light: images/product.svg, dark: images/product-dark.svg }, height: 32 }
+  more: { text: and more, url: https://example.com/projects }
+  built_with: true              # "Docs built with rdocpress"
+branding:
+  favicon: { svg: images/logo.svg, png: { path: images/favicon-96.png, sizes: 96x96 }, apple_touch_icon: images/apple.png, manifest: site.webmanifest, app_title: My Project }
+analytics: { plausible: https://plausible.io/js/pa-XXXXXXXX.js }
 
-labels:
-  guide: Guide
-  api: API Reference
-  introduction: Introduction
+stylesheets: [css/site.css]     # paths from the site root
+scripts: [js/site.js]
+pages:
+  docs/catalog.md: { stylesheets: [css/catalog.css], scripts: [js/catalog.js], turbo: false }
 ```
+
+A page's own `stylesheets` and `scripts` load only on that page. `turbo: false` makes links to it load it in full, for pages whose scripts expect a fresh page. `typography.fonts` serves your own fonts (`family`, `src`, `weight`, `preload`) and `typography.heading_font_family` sets the headings' font, as in Jekyll VitePress.
+
+`seo.social_cards` draws a 1200×630 link preview for every page without an image of its own, with the page's title, description, sidebar group, address and your logo, in your `tokens.light` colours. The drawing is Jekyll VitePress's own, so a site's cards look the same under both, and the settings are the theme's (`home_title`, `logo`, `logo_height`, `colors`, `fonts`, `output`, and per page `social_card: false` or its `title`, `description` and `label`). It needs libvips and `gem "ruby-vips"`; cards are cached in `.rdocpress-cache/`, which belongs in `.gitignore`.
+
+`llms.areas` splits the full text into one `llms-<id>.txt` file per area: each area has an `id`, `title`, `description`, and the `pages` (file names) and `collections` (sidebar `collection`, `api` for the API reference) it holds. A page's `llms_area` setting picks its area, or `false` keeps it out. Jekyll VitePress renders Liquid in `llms.intro`; RDoc has none, so rdocpress replaces `{version}` instead.
+
+HTML for the hooks Jekyll VitePress has as includes goes in files beside the settings, with relative URLs from the site root: `.rdocpress/head_end.html`, `.rdocpress/doc_footer_end.html` and `.rdocpress/layout_end.html`. A template of the same name in `.rdocpress/templates/` replaces rdocpress's own, such as `.rdocpress/templates/nav_cta.erb`.
+
+## Versions
+
+`rdocpress build` builds the site, and with `versions` set, every version of it, as `jekyll-vitepress build` does: the newest release tag at the root, the checkout at `/next/`, and the newest release of each major line under `keep` at `/v1/`. Each release is checked out in a Git worktree and documented by its own rdoc run, so each version's API reference matches its code. Unreleased and older versions get a banner pointing to the stable docs, and `noindex` unless `seo.index_versions` is set.
+
+```yaml
+versions:
+  next: true
+  keep:
+    - major: 1
+      redirect_missing: true    # pages gone since 1.x redirect into /v1/
+  overlay: [.rdocpress.yml]     # files from the checkout put into each release
+  items:                        # extra entries in the version menu
+    - { title: Changelog, url: https://github.com/crmne/ruby_llm/releases }
+build:
+  files: [README.md, docs, lib] # what rdoc documents
+  after_build: bin/build-extras "$RDOCPRESS_VERSION_OUTPUT"
+```
+
+`rdocpress serve` builds the site, serves it on port 4000, and builds the checkout again when a file changes. Build hooks get `RDOCPRESS_VERSION_ID`, `_KIND`, `_REF`, `_SOURCE`, `_ROOT`, `_OUTPUT`, `_BASEURL` and `_URL`, and the same values under Jekyll VitePress's `VITEPRESS_` names.
 
 ## Page addresses
 
-RDoc names each page's file after its source: `docs/guides/chat.md` becomes `docs/guides/chat_md.html`, and `Foo::Bar` becomes `Foo/Bar.html`. With `urls`, rdocpress writes pages elsewhere and rewrites every relative link in them, so links in your Markdown, `rdoc-ref:` links and code links all follow. In a pattern, `:path` is the source file or class path without its extension and `:name` its last part. A pattern ending in `/` writes a folder with an `index.html`, linked as `chat/`. Each page's Markdown copy moves with it (`chat.md`), and so do the search index and `llms.txt`.
+RDoc names each page's file after its source: `docs/guides/chat.md` becomes `docs/guides/chat_md.html`, and `Foo::Bar` becomes `Foo/Bar.html`. With `urls` or a page's `permalink`, rdocpress writes pages elsewhere and rewrites every relative link in them, so links in your Markdown, `rdoc-ref:` links and code links all follow. In a pattern, `:path` is the source file or class path without its extension and `:name` its last part. A pattern ending in `/` writes a folder with an `index.html`, linked as `chat/`. Each page's Markdown copy moves with it (`chat.md`), and so do the search index and `llms.txt`.
 
-Folder addresses need a web server, as every static host provides: a browser opening the files from disk shows a folder listing instead. Without `urls`, pages keep RDoc's names and work from disk.
+Folder addresses need a web server, as every static host provides: a browser opening the files from disk shows a folder listing instead. Without them, pages keep RDoc's names and work from disk.
 
-`redirects` writes a small page at each old address that sends readers on, keeping any `#anchor`.
+`redirects` and `redirect_from` write a small page at each old address that sends readers on, keeping any `#anchor`.
 
 ## Markdown extras
 
@@ -175,6 +201,10 @@ Any number of paragraphs, lists or code blocks.
 
 HTML blocks pass through as written when RDoc knows their outer tag, such as `<div>`, `<p>`, `<table>` or `<pre>`. Wrap other HTML (`<section>`, `<article>`) in a `<div>`. A `<pre class="ruby">` in raw HTML is highlighted and linked like a fenced block, and its other classes and `data-` attributes, `data-title` included, carry over to the code block.
 
+The theme's buttons go in a page as a `<div>` in a paragraph of its own, as RDoc escapes inline HTML: `<div data-rdocpress="github-star"></div>`, `github-sponsor`, `gem-downloads`, or `download` for the hero's download tabs. `data-repository`, `data-user`, `data-gem` and `data-text` set them as the Jekyll includes' parameters do.
+
+A page given `permalink: /404.html` is the site's 404 page: it stays out of the sidebar, the sitemap and `llms.txt`, and its links work from any address.
+
 rdoc's own settings belong in `.rdoc_options`, so a plain `rdoc` builds the site:
 
 ```yaml
@@ -194,8 +224,7 @@ RDoc links pages relative to each other, while Turbo keeps the nav and sidebar o
 
 - RDoc's Markdown parser leaves Markdown inside raw HTML blocks (such as `<div align="center">`) as text, and doesn't copy images a page links to. Copy them with `--copy-files`.
 - `:section:` titles are not shown yet; their members are listed with the rest.
-- RDoc chooses page paths (`docs/chat.md` becomes `docs/chat_md.html`), so there are no pretty URLs or redirects.
-- The Jekyll theme's versions menu, unreleased banner and SEO metadata are not ported yet.
+- Settings for each page live in `.rdocpress.yml` under `pages:`, as RDoc's Markdown has no front matter.
 
 ## Development
 

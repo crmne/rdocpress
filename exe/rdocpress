@@ -1,0 +1,50 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "rdocpress"
+require "rdocpress/versioned_build"
+
+USAGE = <<~TEXT
+  Usage: rdocpress build [options] [-- files and rdoc options]
+         rdocpress serve [options] [-- files and rdoc options]
+
+  build  Builds the docs site with rdoc, and every version of it configured
+         under versions in .rdocpress.yml.
+  serve  Builds it, serves it, and builds the checkout's version again as
+         files change.
+
+TEXT
+
+options = { source: ".", destination: nil, baseurl: ENV.fetch("BASE", nil) }
+server = { host: "127.0.0.1", port: 4000 }
+parser = OptionParser.new do |opts|
+  opts.banner = USAGE
+  opts.on("-s", "--source DIR", "Folder holding .rdocpress.yml (default: .)") { |value| options[:source] = value }
+  opts.on("-d", "--destination DIR", "Where the site goes (default: .rdoc_options' op_dir, or _site)") { |value| options[:destination] = value }
+  opts.on("-b", "--baseurl URL", "Base URL the site is served under, such as /repo") { |value| options[:baseurl] = value }
+  opts.on("-H", "--host HOST", "Host to serve on (default: 127.0.0.1)") { |value| server[:host] = value }
+  opts.on("-P", "--port PORT", Integer, "Port to serve on (default: 4000)") { |value| server[:port] = value }
+  opts.on("-h", "--help", "Show this help") do
+    puts opts
+    exit
+  end
+end
+
+arguments = ARGV.dup
+separator = arguments.index("--")
+rdoc_args = separator ? arguments.slice!(separator..)[1..] : []
+command = parser.parse(arguments).first
+
+unless %w[build serve].include?(command)
+  warn parser.help
+  exit 1
+end
+
+begin
+  builder = Rdocpress::VersionedBuild.new(**options, rdoc_args: rdoc_args)
+  command == "serve" ? builder.serve(**server) : builder.run
+rescue Rdocpress::VersionedBuild::Error => e
+  warn "rdocpress: #{e.message}"
+  exit 1
+end

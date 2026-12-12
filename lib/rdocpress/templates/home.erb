@@ -1,16 +1,24 @@
-<%- home = config.home -%>
+<%- home = home_settings -%>
 <%- hero = home["hero"].is_a?(Hash) ? home["hero"] : nil -%>
 <%- features = Array(home["features"]) -%>
 <div class="VPHome">
 <%- if hero -%>
 <%- image = hero["image"].is_a?(String) ? { "src" => hero["image"] } : hero["image"] -%>
-<%- install = hero["install"] -%>
-<%- has_cta = !install.nil? -%>
+<%- install = (generator.version["kind"] == "next" && hero["install_next"]) || hero["install"] -%>
+<%- download = hero["download"].is_a?(Hash) ? hero["download"] : nil -%>
+<%- has_cta = !install.nil? || !download.nil? -%>
+<%- logo = hero["logo"] -%>
+<%- logo_size = logo.is_a?(Hash) ? logo["size"] : nil -%>
 <%- social = hero["social"] == true || (has_cta && hero["social"] != false) -%>
 <%- centered = hero["align"] == "center" || (has_cta && !image && hero["align"] != "left") -%>
   <div class="VPHero<%= " has-image" if image %><%= " is-centered" if centered %><%= " has-cta" if has_cta %>">
     <div class="container">
       <div class="main">
+<%- if logo -%>
+        <div class="hero-logo"<%= %( style="--vp-hero-logo-size: #{logo_size.to_i}px") if logo_size %>>
+          <%= vp_image(logo, css_class: "hero-logo-image", alt: hero["name"] || config["title"], width: 560, height: 160) %>
+        </div>
+<%- end -%>
 <%- if hero["name"] || hero["text"] -%>
         <h1 class="heading">
 <%- if hero["name"] -%>
@@ -55,6 +63,10 @@
             </div>
           </div>
         </div>
+<%- elsif download -%>
+        <div class="VPHeroCta">
+<%= render("hero_download", download: download, id: "vp-dl-home") %>
+        </div>
 <%- end -%>
 <%- if social -%>
 <%- buttons = (star_button + sponsor_button(text: hero["sponsor_text"])).strip -%>
@@ -90,7 +102,7 @@
       <div class="items">
 <%- features.each do |feature| -%>
         <div class="item <%= grid %>">
-          <<%= feature["link"] ? %(a class="VPFeature link" href="#{h(url(feature["link"]))}") : 'div class="VPFeature"' %>>
+          <<%= feature["link"] ? %(a class="VPFeature link" #{link_attributes(feature["link"], target: feature["target"], rel: feature["rel"])}) : 'div class="VPFeature"' %>>
             <article class="box">
 <%- if feature["icon"] -%>
               <div class="icon"><%= h(feature["icon"]) %></div>

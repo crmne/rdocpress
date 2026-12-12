@@ -1,0 +1,147 @@
+name: Publish docs
+
+# Builds an rdocpress site with `rdocpress build`, which also builds every
+# version configured under `versions` in .rdocpress.yml, and deploys it to
+# GitHub Pages. Call it from a workflow in the docs repository:
+#
+#   on:
+#     push:
+#       branches: [main]
+#     release:
+#       types: [published]
+#     workflow_dispatch:
+#
+#   permissions:
+#     contents: read
+#     pages: write
+#     id-token: write
+#
+#   concurrency:
+#     group: pages
+#     cancel-in-progress: false
+#
+#   jobs:
+#     docs:
+#       uses: crmne/rdocpress/.github/workflows/publish-docs.yml@v1
+#
+# The docs directory's Gemfile must hold rdocpress. To submit changed pages
+# to IndexNow after each deploy, put a key file (<key>.txt holding the key)
+# in the site's static files and vendor .github/scripts/indexnow.rb from
+# this repository.
+
+on:
+  workflow_call:
+    inputs:
+      docs-directory:
+        description: Directory holding .rdocpress.yml, .rdoc_options and the Gemfile with rdocpress.
+        type: string
+        default: .
+      ruby-version:
+        description: Ruby used to build the docs.
+        type: string
+        default: '4.0'
+      apt-packages:
+        description: Space-separated Ubuntu packages the build needs, such as libvips-tools.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      indexnow: ${{ steps.indexnow.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Releases trigger a deploy too, but /next/ must still be the
+          # default branch, and every release tag must be there to build.
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Install system packages
+        if: inputs.apt-packages != ''
+        env:
+          PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          sudo apt-get update -qq
+          # shellcheck disable=SC2086 # the list is meant to split into words
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ inputs.ruby-version }}
+          bundler-cache: true
+          working-directory: ${{ inputs.docs-directory }}
+
+      - name: Set up Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Build docs
+        working-directory: ${{ inputs.docs-directory }}
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Lets the build read the star count without GitHub's
+          # anonymous rate limit, so it is written into the page.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bundle exec rdocpress build --baseurl "$BASE_PATH" --destination _site
+
+      - name: Check for IndexNow
+        id: indexnow
+        run: |
+          if [ -f .github/scripts/indexnow.rb ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Plan IndexNow submission
+        if: steps.indexnow.outputs.enabled == 'true'
+        env:
+          SITE: ${{ inputs.docs-directory }}/_site
+        run: ruby .github/scripts/indexnow.rb plan "$SITE" "$RUNNER_TEMP/indexnow.json"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.indexnow.outputs.enabled == 'true'
+        with:
+          name: indexnow
+          path: ${{ runner.temp }}/indexnow.json
+          retention-days: 1
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ inputs.docs-directory }}/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  indexnow:
+    needs: [build, deploy]
+    if: needs.build.outputs.indexnow == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: indexnow
+
+      - name: Submit changed URLs to IndexNow
+        run: ruby .github/scripts/indexnow.rb submit indexnow.json

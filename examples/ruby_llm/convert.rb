@@ -405,28 +405,44 @@ def simplify(node)
   node.replace({ "page" => node["page"] }.merge(node.except("page")))
 end
 
-# The addresses rubyllm.com has: guides at /:name/, a few at their own
-# permalinks, and the API under /api/ as RDoc wrote it before.
+# Each page's own settings, under pages: by file, with Jekyll front matter
+# names: the home page's hero, the permalinks rubyllm.com has for a few pages,
+# jekyll-redirect-from's old addresses, descriptions, and full-width layouts.
+def page_settings
+  PAGES.to_h do |page|
+    settings = {}
+    settings["permalink"] = page.url unless page.target == "docs/index.md" || page.url == "/#{page.name}/"
+    redirects = Array(page.front["redirect_from"])
+    settings["redirect_from"] = redirects unless redirects.empty?
+    settings["description"] = evaluate_string(page.front["description"]) if page.front["description"]
+    if page.front["seo"].is_a?(Hash)
+      settings["seo"] = page.front["seo"].transform_values { |value| value.is_a?(String) ? evaluate_string(value) : value }
+    end
+    settings["layout"] = "page" if %w[models coverage].include?(page.front["layout"])
+    %w[social_card llms_area turbo].each { |key| settings[key] = page.front[key] if page.front.key?(key) }
+    %w[stylesheets scripts].each do |key|
+      settings[key] = Array(page.front[key]).map { |path| static_path(path) } if page.front[key]
+    end
+    settings.merge!(home_settings) if page.target == "docs/index.md"
+    [page.target, settings]
+  end.reject { |_, settings| settings.empty? }
+end
+
+# Guides at /:name/, and the API under /api/ as RDoc wrote it before.
 def urls
-  overrides = PAGES.reject { |page| page.target == "docs/index.md" || page.url == "/#{page.name}/" }
-                   .to_h { |page| [page.target, page.url.delete_prefix("/")] }
-  { "pages" => ":name/", "api" => "api/:path", "overrides" => overrides }
+  { "pages" => ":name/", "api" => "api/:path" }
 end
 
-# jekyll-redirect-from's old addresses, and the old API index.
+# The old API index.
 def redirects
-  map = { "api/" => "RubyLLM", "api/index.html" => "RubyLLM" }
-  PAGES.each do |page|
-    Array(page.front["redirect_from"]).each { |from| map[from.delete_prefix("/")] = page.target }
-  end
-  map
+  { "api/" => "RubyLLM", "api/index.html" => "RubyLLM" }
 end
 
-def nav
+def navigation
   DATA.fetch("navigation").map do |item|
     url = item["url"].to_s
     entry = { "title" => item["title"] }
-    entry["link"] =
+    entry["url"] =
       if url.start_with?("http")
         url
       elsif url == "/api/"
@@ -449,13 +465,18 @@ def home_settings
   hero["actions"] = Array(hero["actions"]).map do |action|
     action.merge("link" => resolve(:url, action["link"], page, false))
   end
-  { "hero" => hero }
+  settings = { "layout" => "home", "hero" => hero }
+  settings["features"] = page.front["features"] if page.front["features"]
+  settings
 end
 
 def theme_setting(*keys)
   SITE.dig("jekyll_vitepress", *keys)
 end
 
+# Jekyll VitePress's settings as they are, with paths and links made to fit
+# the converted docs. Build hooks and versions stay out until the API and
+# social card scripts run on rdoc's output.
 def settings
   theme = SITE.fetch("jekyll_vitepress")
   config = {
@@ -464,29 +485,73 @@ def settings
     "tagline" => SITE["tagline"],
     "url" => SITE["url"],
     "lang" => SITE["lang"],
-    "github" => SITE["repository"],
-    "branch" => "main"
+    "locale" => SITE["locale"],
+    "repository" => SITE["repository"]
   }
-  config["site_title"] = false if theme.dig("branding", "site_title") == false
-  config["logo"] = theme.dig("branding", "logo").to_h { |key, value| [key, key.match?(/default|light|dark/) ? static_path(value) : value] }
-  %w[typography tokens syntax github_star gem_downloads github_trending github_sponsor footer doc_footer
+  %w[twitter social author].each { |key| config[key] = SITE[key] if SITE.key?(key) }
+  branding = theme["branding"].dup
+  branding["logo"] = branding["logo"].to_h { |key, value| [key, key.match?(/default|light|dark|favicon/) ? static_path(value) : value] }
+  config["branding"] = branding
+  %w[seo llms typography tokens syntax github_star gem_downloads github_trending github_sponsor footer doc_footer
      last_updated labels behavior].each do |key|
     config[key] = theme[key] if theme.key?(key)
   end
+  # Without generated social cards the image they would draw is missing.
+  config["seo"] = config["seo"].except("image") if config["seo"] && !config.dig("seo", "social_cards")
+  if (cards = config.dig("seo", "social_cards")).is_a?(Hash) && cards["fonts"]
+    # Font files are named from docs/, rdoc runs from the project root.
+    fonts = cards["fonts"].transform_values do |font|
+      font.is_a?(Hash) && font["file"] ? font.merge("file" => "docs/#{font['file']}") : font
+    end
+    config["seo"] = config["seo"].merge("social_cards" => cards.merge("fonts" => fonts))
+  end
+  config["llms"] = llms_settings(config["llms"]) if config["llms"].is_a?(Hash)
+  if config.dig("seo", "publisher", "logo")
+    config["seo"]["publisher"] = config["seo"]["publisher"].merge("logo" => static_path(config["seo"]["publisher"]["logo"]))
+  end
   config["syntax"] = config["syntax"].merge("file" => "docs/rouge_themes.rb") if File.exist?(ROOT + "docs/rouge_themes.rb")
   config["edit_link"] = theme["edit_link"].merge("pattern" => "https://github.com/#{SITE['repository']}/edit/main/:path")
-  config["nav"] = nav
-  config["social_links"] = [{ "icon" => "github", "link" => "https://github.com/#{SITE['repository']}" }] +
-                           Array(DATA["social_links"]).map { |link| { "icon" => link["icon"], "link" => link["url"], "label" => link["label"] } }
-  config["home"] = home_settings
+  config["navigation"] = navigation
+  config["social_links"] = Array(DATA["social_links"]).map { |link| { "icon" => link["icon"], "url" => link["url"], "label" => link["label"] } }
   config["sidebar"] = sidebar
   config["urls"] = urls
   config["redirects"] = redirects
-  config["full_width"] = PAGES.select { |page| %w[models coverage].include?(page.front["layout"]) }.map(&:target)
-  config["stylesheets"] = Dir[DOCS.join("assets", "css", "*.css").to_s].sort.map { |file| "css/#{File.basename(file)}" }
-  config["scripts"] = Dir[DOCS.join("assets", "js", "*.js").to_s].sort.map { |file| "js/#{File.basename(file)}" }
-  config["head"] = head_html
+  config["pages"] = page_settings
+  %w[stylesheets scripts].each do |key|
+    config[key] = Array(theme[key]).map { |path| static_path(path) } if theme[key]
+  end
+  config["analytics"] = theme["analytics"] if theme["analytics"]
+  if (favicon = branding["favicon"]).is_a?(Hash)
+    branding["favicon"] = favicon.to_h do |key, value|
+      next [key, value] if key == "app_title"
+
+      [key, value.is_a?(Hash) ? value.merge("path" => static_path(value["path"])) : static_path(value)]
+    end
+  end
   config
+end
+
+# llms settings with the intro's Liquid rendered into .rdocpress/llms_intro.md,
+# which rdoc doesn't document, and areas named by data file given inline.
+def llms_settings(llms)
+  llms = llms.dup
+  if (intro = llms["intro"]) && !intro.include?("\n") && File.file?(DOCS + intro)
+    text = Liquid::Template.parse(File.read(DOCS + intro)).render!("site" => LIQUID_SITE).strip
+    target = ROOT + ".rdocpress" + "llms_intro.md"
+    target.dirname.mkpath
+    target.write("#{text}\n")
+    llms["intro"] = ".rdocpress/llms_intro.md"
+  end
+  llms["areas"] = DATA[llms["areas"]] if llms["areas"].is_a?(String)
+  # The Jekyll site builds its API reference apart; here it is part of the
+  # docs, so it gets an area of its own instead of joining the last one.
+  if llms["areas"].is_a?(Array)
+    api = { "id" => "api", "title" => "API reference",
+            "description" => "Every public class and module, with its methods and attributes.", "collections" => ["api"] }
+    # Before the last area, which takes the pages no area lists.
+    llms["areas"] = llms["areas"].dup.insert(-2, api) unless llms["areas"].any? { |area| area["id"] == "api" }
+  end
+  llms
 end
 
 # The site's own head additions, without the theme include's Liquid.
@@ -520,6 +585,8 @@ rdoc_options["exclude"] = rdoc_options["exclude"] + ["docs/(assets|bin|_[a-z_]+)
 rdoc_options["autolink_excluded_words"] = ["RubyLLM"]
 (ROOT + ".rdoc_options").write(YAML.dump(rdoc_options))
 
+(ROOT + ".rdocpress").mkpath
+(ROOT + ".rdocpress" + "head_end.html").write("#{head_html}\n")
 (ROOT + ".rdocpress.yml").write("# rdocpress settings for RubyLLM's docs.\n#{YAML.dump(settings).sub(/\A---\n/, '')}")
 
 warn $warnings.join("\n") unless $warnings.empty?

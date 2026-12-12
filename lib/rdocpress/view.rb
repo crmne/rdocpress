@@ -2,6 +2,7 @@
 
 require "erb"
 require "cgi/escape"
+require "time"
 
 module Rdocpress
   # Renders one page. Templates are ERB files in templates/, evaluated with
@@ -23,10 +24,9 @@ module Rdocpress
     end
 
     def render(name, **locals)
-      @template_cache ||= {}
-      template = (self.class.templates[name] ||= ERB.new(File.read(File.join(TEMPLATES, "#{name}.erb")),
-                                                         trim_mode: "-"))
-      template.filename = File.join(TEMPLATES, "#{name}.erb")
+      file = template_file(name)
+      template = (self.class.templates[file] ||= ERB.new(File.read(file), trim_mode: "-"))
+      template.filename = file
       bind = binding
       locals.each { |key, value| bind.local_variable_set(key, value) }
       template.result(bind)
@@ -34,6 +34,41 @@ module Rdocpress
 
     def self.templates
       @templates ||= {}
+    end
+
+    # A site's own template of the same name, in .rdocpress/templates/,
+    # replaces the theme's: Jekyll VitePress's include overrides.
+    def template_file(name)
+      own = File.join(generator.site_dir, "templates", "#{name}.erb")
+      File.file?(own) ? own : File.join(TEMPLATES, "#{name}.erb")
+    end
+
+    # A hook file from .rdocpress/ (head_end.html, doc_footer_end.html,
+    # layout_end.html), as Jekyll VitePress's _includes/jekyll_vitepress/
+    # hooks; its relative URLs are from the site root. "" when there is none.
+    def hook(name)
+      file = File.join(generator.site_dir, "#{name}.html")
+      return "" unless File.file?(file)
+
+      with_root_urls(File.read(file))
+    end
+
+    # +html+ with its relative href and src written from the site root.
+    def with_root_urls(html)
+      html.gsub(/\b(href|src)="(?![a-z][a-z0-9+.-]*:|\/|#)/i) { "#{Regexp.last_match(1)}=\"#{rel_prefix}" }
+    end
+
+    # This page's settings from pages:.
+    def settings
+      @settings ||= generator.page_settings(page)
+    end
+
+    # A per-page switch, as Jekyll VitePress reads it from front matter
+    # (copy_page, prev, footer, ...): nil when the page doesn't set it.
+    def page_option(key)
+      return nil unless page.object.is_a?(RDoc::TopLevel)
+
+      @config.page_option(page.object.full_name, key)
     end
 
     def h(value)
@@ -64,7 +99,7 @@ module Rdocpress
 
       target = target.to_s.delete_prefix("/")
       target = "index.html" if target.empty?
-      "#{rel_prefix}#{target}"
+      "#{rel_prefix}#{generator.source_path(target) || target}"
     end
 
     def home?
@@ -75,17 +110,57 @@ module Rdocpress
       !home? && !full_width?
     end
 
+    # The home page's settings: layout, hero, features.
+    def home_settings
+      generator.home || {}
+    end
+
+    def footer?
+      footer = @config.footer
+      return false unless footer && page_option("footer") != false
+
+      home? || footer["show_on_docs"] == true
+    end
+
+    def doc_footer?
+      @config.enabled?("doc_footer") && page_option("doc_footer") != false
+    end
+
+    def copy_page?
+      @config.enabled?("copy_page") && page_option("copy_page") != false
+    end
+
+    # markdown_styles: false renders the page without .vp-doc's styles.
+    def markdown_styles?
+      settings["markdown_styles"] != false
+    end
+
     # A page shown on its own, without sidebar or outline.
     def full_width?
       page.full_width == true
     end
 
+    # The page's SEO metadata (see SEO#metadata_for), nil with SEO off.
+    def seo
+      return @seo if defined?(@seo)
+
+      @seo = generator.seo_metadata(page)
+    end
+
+    def seo_head
+      generator.seo.head_html(seo)
+    end
+
     def title
+      return seo["title"] if seo
+
       page.kind == :home || page.title == generator.title ? generator.title : "#{page.title} | #{generator.title}"
     end
 
+    # The page's description: its description setting, else its first
+    # paragraph, else the site's.
     def description
-      @config["description"]
+      @description ||= generator.page_description(page) || @config["description"]
     end
 
     def filter
@@ -103,15 +178,24 @@ module Rdocpress
     # The page's own HTML body, inside .vp-doc.
     def content
       case page.kind
-      when :text then filtered(page.object.description)
+      when :text then page_buttons(filtered(page.object.description))
       when :class then render("class", klass: page.object)
-      when :home then page.object ? filtered(page.object.description) : ""
+      when :home then page.object ? page_buttons(filtered(page.object.description)) : ""
       end
+    end
+
+    # The title to show above a page given one in its settings whose content
+    # has no <h1>, unless its auto_title is false.
+    def auto_title(body)
+      title = settings["title"]
+      return nil if title.to_s.empty? || page_option("auto_title") == false || body.to_s.include?("<h1")
+
+      title
     end
 
     def edit_link
       pattern = @config.edit_link_pattern
-      return nil unless pattern && page.edit_path
+      return nil unless pattern && page.edit_path && page_option("edit_link") != false
 
       pattern.gsub(":path", page.edit_path)
     end
@@ -124,18 +208,57 @@ module Rdocpress
       pattern.gsub(":path", file.relative_name).gsub(":line", code_object.line.to_s)
     end
 
+    # The time the page last changed: its last_updated_at setting, else
+    # its source's last commit. nil when last_updated is off.
     def last_updated
+      return nil unless @config.enabled?("last_updated") && page_option("last_updated") != false
+
+      pinned = page_option("last_updated_at")
+      return Time.parse(pinned.to_s).iso8601 if pinned
+
+      generator.last_updated(page.edit_path)
+    rescue ArgumentError
       generator.last_updated(page.edit_path)
     end
 
+    # last_updated.format: "vitepress" (the default) formats the date in the
+    # reader's browser; a strftime string formats it here.
+    def last_updated_format
+      @config.dig("last_updated", "format") || "vitepress"
+    end
+
+    def last_updated_text(iso)
+      format = last_updated_format
+      return iso if format == "vitepress"
+
+      Time.parse(iso).strftime(format)
+    rescue ArgumentError
+      iso
+    end
+
+    # [[href, title], [href, title]] for the pager, from the sidebar's order;
+    # prev and next settings change or remove either side.
     def pager
       order = generator.pages_in_order
       current = order.index(page.path)
-      return [nil, nil] unless current
-
-      previous_path = current.positive? ? order[current - 1] : nil
-      next_path = order[current + 1]
-      [previous_path, next_path].map { |path| path && [path, page_label(path)] }
+      sides =
+        if current
+          previous_path = current.positive? ? order[current - 1] : nil
+          next_path = order[current + 1]
+          [previous_path, next_path].map { |path| path && [url(path), page_label(path)] }
+        else
+          [nil, nil]
+        end
+      %w[prev next].each_with_index.map do |key, index|
+        option = page_option(key)
+        if option == false
+          nil
+        elsif option.is_a?(Hash) && (option["link"] || option["url"])
+          [url(option["link"] || option["url"]), option["text"] || option["title"] || sides[index]&.last]
+        else
+          sides[index]
+        end
+      end
     end
 
     def page_label(path)
@@ -165,8 +288,63 @@ module Rdocpress
       collections = Array(item["collections"])
       return true if collections.include?(page.collection)
 
-      link = item["link"] || item["url"]
+      link = item["url"] || item["link"]
       link && link.delete_prefix("/") == page.path
+    end
+
+    # The version selector: { current:, items: [{ title:, url:, external:,
+    # active: }] }, or nil. rdocpress build fills it in for versioned docs;
+    # otherwise the versions setting's items drive it, with current: auto
+    # standing for the version setting.
+    def versions_menu
+      built = generator.version
+      data = built["items"] ? { "current" => built["id"], "items" => built["items"] } : @config.section("versions")
+      items = Array(data["items"]).select { |item| item.is_a?(Hash) && item["url"] }
+      return nil if items.empty?
+
+      current = data["current"] == "auto" ? generator.site_version : data["current"]
+      items = items.map do |item|
+        external = item["external"] == true || item["url"].to_s.include?("://")
+        key = item["id"] || item["title"]
+        { title: item["title"], url: external ? item["url"] : url(item["url"]), external: external,
+          active: [key, item["title"]].include?(current) }
+      end
+      label = items.find { |item| item[:active] }&.dig(:title) || current || "Version"
+      { label: label, items: items }
+    end
+
+    # The banner on unreleased and older versions: its HTML, or nil.
+    def version_banner
+      version = generator.version
+      return nil unless version["kind"] && !%w[stable current].include?(version["kind"])
+
+      site = @config["title"] || @config.dig("branding", "site_title") || generator.title
+      text =
+        if version["kind"] == "next"
+          label(:version_banner_next, "You're reading the docs for unreleased :site from :branch.")
+        else
+          label(:version_banner_older, "You're reading the docs for :site :version.")
+        end
+      stable_title = version.dig("stable", "title").to_s.sub(" (stable)", "")
+      link = label(:version_banner_link, "Read the :stable docs").gsub(":stable", stable_title)
+      text = h(text).gsub(":site", h(site)).gsub(":version", h(version["title"]))
+                    .gsub(":branch", "<code>#{h(version['branch'])}</code>")
+      %(<div class="VPVersionBanner" id="vp-version-banner" role="note">\n  <p>\n    #{text}\n    <a href="#{h(url(version.dig('stable', 'url')))}">#{h(link)}</a>\n  </p>\n</div>)
+    end
+
+    # The header call to action, nav_cta: { text:, url:, style: }, or nil.
+    def nav_cta
+      cta = @config["nav_cta"]
+      return nil unless cta.is_a?(Hash) && cta["enabled"] != false
+
+      text = cta["text"] || cta["label"]
+      link = cta["url"] || cta["link"]
+      return nil unless text && link
+
+      style = [("--vp-nav-cta-bg: #{cta['color']};" if cta["color"]),
+               ("--vp-nav-cta-text: #{cta['text_color']};" if cta["text_color"])].compact.join(" ")
+      { text: text, url: url(link), style: style, external: link.to_s.match?(%r{\A[a-z]+://}i),
+        target: cta["target"], rel: cta["rel"] }
     end
 
     # The page as Markdown, for Copy page, View as Markdown and llms.txt.
@@ -340,13 +518,33 @@ module Rdocpress
       @config.logo
     end
 
-    def site_title
-      @config["site_title"] == false ? nil : (@config["site_title"] || generator.title)
+    # The tab icons, as attributes of <link> elements: branding.favicon's
+    # set when the site gives one, else the logo, else the theme's.
+    def icon_links
+      favicon = @config.dig("branding", "favicon")
+      unless favicon.is_a?(Hash)
+        icon = logo && (logo["favicon"] || logo["default"] || logo["light"])
+        return [{ "rel" => "icon", "href" => icon ? url(icon) : asset("images/theme/vitepress-logo-mini.svg") }]
+      end
+
+      links = []
+      png = favicon["png"]
+      if png
+        path = png.is_a?(Hash) ? png["path"] : png
+        links << { "rel" => "icon", "type" => "image/png", "href" => url(path),
+                   "sizes" => (png["sizes"] if png.is_a?(Hash)) }.compact
+      end
+      links << { "rel" => "icon", "type" => "image/svg+xml", "href" => url(favicon["svg"]) } if favicon["svg"]
+      links << { "rel" => "shortcut icon", "href" => url(favicon["ico"]) } if favicon["ico"]
+      if favicon["apple_touch_icon"]
+        links << { "rel" => "apple-touch-icon", "sizes" => "180x180", "href" => url(favicon["apple_touch_icon"]) }
+      end
+      links << { "rel" => "manifest", "href" => url(favicon["manifest"]) } if favicon["manifest"]
+      links
     end
 
-    # The head setting's HTML, its relative URLs written from the site root.
-    def head_html
-      @config.head_html.gsub(/\b(href|src)="(?![a-z][a-z0-9+.-]*:|\/|#)/i) { "#{Regexp.last_match(1)}=\"#{rel_prefix}" }
+    def site_title
+      @config.site_title(generator.title)
     end
 
     # Fonts and colors from the typography and tokens settings, as CSS
@@ -356,6 +554,7 @@ module Rdocpress
       typography = @config["typography"].is_a?(Hash) ? @config["typography"] : {}
       root << "--vp-font-family-base: #{typography['body_font_family']};" if typography["body_font_family"]
       root << "--vp-font-family-mono: #{typography['code_font_family']};" if typography["code_font_family"]
+      root << "--vp-font-family-heading: #{typography['heading_font_family']};" if typography["heading_font_family"]
       tokens = @config["tokens"].is_a?(Hash) ? @config["tokens"] : {}
       root.concat(css_vars(tokens["light"]))
       dark = css_vars(tokens["dark"])
@@ -377,16 +576,17 @@ module Rdocpress
       end
     end
 
-    def version
-      @config["version"]
-    end
-
     # The GitHub Sponsors link: { url:, text:, label: }, or nil.
-    def sponsor_settings
+    # The navbar button needs github_sponsor set; a hero's sponsor: true
+    # action (+hero+) also works from .github/FUNDING.yml alone.
+    def sponsor_settings(hero: false)
       sponsor = @config["github_sponsor"]
-      return nil unless sponsor.is_a?(Hash) && sponsor["enabled"] != false
+      return nil if sponsor == false || (sponsor.is_a?(Hash) && sponsor["enabled"] == false)
 
-      user = sponsor["user"] || sponsor["username"] || sponsor["account"]
+      sponsor = {} unless sponsor.is_a?(Hash)
+      return nil if @config["github_sponsor"].nil? && !hero
+
+      user = sponsor["user"] || sponsor["username"] || sponsor["account"] || @config.funding_account
       url = sponsor["url"] || (user && "https://github.com/sponsors/#{user}")
       return nil unless url
 
@@ -397,24 +597,50 @@ module Rdocpress
       @config.github_star? ? @config.github_repository : nil
     end
 
-    # The theme's metric buttons, for the hero.
-    def star_button(variant: nil)
-      repo = star_repository
+    PLACEHOLDER = %r{<(span|div)\s+data-rdocpress="([a-z-]+)"([^>]*)>\s*</\1>}
+
+    # The theme's buttons inside a page, where Jekyll pages include them:
+    # <div data-rdocpress="github-star"></div> in a paragraph of its own (RDoc
+    # escapes inline HTML), with data-repository,
+    # data-text, data-user or data-gem as the includes take them, and
+    # github-sponsor, gem-downloads or download (hero.download's tabs).
+    def page_buttons(html)
+      html.gsub(PLACEHOLDER) do
+        kind = Regexp.last_match(2)
+        options = Regexp.last_match(3).scan(/data-([a-z-]+)="([^"]*)"/).to_h { |key, value| [key, CGI.unescapeHTML(value)] }
+        case kind
+        when "github-star" then star_button(repository: options["repository"], text: options["text"])
+        when "github-sponsor" then sponsor_button(text: options["text"], user: options["user"])
+        when "gem-downloads" then downloads_button(gem: options["gem"])
+        when "download"
+          download = settings["download"] || home_settings.dig("hero", "download")
+          download.is_a?(Hash) ? render("hero_download", download: download, id: options["id"] || "vp-dl-page") : ""
+        else Regexp.last_match(0)
+        end.strip
+      end
+    end
+
+    # The theme's metric buttons, for the hero and pages.
+    def star_button(variant: nil, repository: nil, text: nil)
+      repo = repository || star_repository
       return "" unless repo
 
       klass = variant == "hero" ? "VPButton medium alt VPMetricButton VPMetricButtonGithub VPHeroStar" : "VPMetricButton VPMetricButtonGithub no-icon"
       show_count = @config.dig("github_star", "show_count") != false
+      stars = show_count && repo == @config.github_repository ? generator.star_count : nil
+      count = stars && stars.to_s.reverse.scan(/\d{1,3}/).join(",").reverse
       <<~HTML
         <a class="#{klass}" href="https://github.com/#{h(repo)}" aria-label="Star #{h(repo)} on GitHub" target="_blank" rel="noreferrer noopener" data-github-star-repo="#{h(repo)}" data-github-star-show-count="#{show_count}">
           <span class="VPMetricButtonIcon vpi-social-github" aria-hidden="true"></span>
-          <span class="VPMetricButtonText">#{h(@config.dig('github_star', 'text') || 'Star')}</span>
-          <span class="VPMetricButtonCount" data-vp-github-star-count aria-hidden="true" hidden></span>
+          <span class="VPMetricButtonText">#{h(text || @config.dig('github_star', 'text') || 'Star')}</span>
+          <span class="VPMetricButtonCount" data-vp-github-star-count aria-hidden="true"#{count ? "" : " hidden"}>#{count}</span>
         </a>
       HTML
     end
 
-    def sponsor_button(variant: nil, text: nil)
-      sponsor = sponsor_settings
+    def sponsor_button(variant: nil, text: nil, user: nil)
+      sponsor = sponsor_settings(hero: variant == "hero")
+      sponsor = { url: "https://github.com/sponsors/#{user}", text: "Sponsor", label: "Sponsor #{user} on GitHub" } if user
       return "" unless sponsor
 
       klass = variant == "hero" ? "VPButton medium alt VPMetricButton VPMetricButtonSponsor VPHeroSponsor" : "VPMetricButton VPMetricButtonSponsor no-icon"
@@ -430,14 +656,16 @@ module Rdocpress
 
     DOWNLOADS_ICON = '<svg viewBox="0 0 16 16" focusable="false"><path d="M8 1.75a.75.75 0 0 1 .75.75v5.19l1.72-1.72a.75.75 0 1 1 1.06 1.06l-3 3a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 0 1 1.06-1.06l1.72 1.72V2.5A.75.75 0 0 1 8 1.75ZM3.75 11a.75.75 0 0 1 .75.75v1h7v-1a.75.75 0 0 1 1.5 0v1.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-1.5a.75.75 0 0 1 .75-.75Z"></path></svg>'
 
-    def downloads_button
+    def downloads_button(gem: nil)
       settings = @config["gem_downloads"]
+      settings = {} if gem && !settings.is_a?(Hash)
       return "" unless settings.is_a?(Hash) && settings["enabled"] != false
 
-      gem = settings["gem"] || settings["name"]
+      url = gem && gem != (settings["gem"] || settings["name"]) ? "https://rubygems.org/gems/#{gem}" : settings["url"]
+      gem ||= settings["gem"] || settings["name"]
       return "" unless gem
 
-      url = settings["url"] || "https://rubygems.org/gems/#{gem}"
+      url ||= "https://rubygems.org/gems/#{gem}"
       label = settings["label"] || "View gem downloads"
       show_count = settings["show_count"] != false
       <<~HTML
@@ -455,6 +683,45 @@ module Rdocpress
       return text unless text.scan("==").length.positive? && text.scan("==").length.even?
 
       text.split("==", -1).each_with_index.map { |part, index| index.odd? ? %(<mark class="VPHeroHighlight">#{part}</mark>) : part }.join
+    end
+
+    # Jekyll VitePress's vp_image: a path, or { src:, light:, dark:, alt:,
+    # width:, height: }, as one image or a light and a dark one.
+    def vp_image(image, css_class: nil, alt: nil, width: nil, height: nil)
+      image = { "src" => image } unless image.is_a?(Hash)
+      classes = ["VPImage", css_class].compact.join(" ")
+      size = { alt: image["alt"] || alt, width: image["width"] || width, height: image["height"] || height }
+      tag = lambda do |src, extra|
+        address = src.to_s.match?(%r{://|\Adata:}) ? src : url(src)
+        attributes = size.compact.map { |key, value| %( #{key}="#{h(value)}") }.join
+        %(<img class="#{classes}#{extra}" src="#{h(address)}"#{attributes}>)
+      end
+      if image["light"] && image["dark"]
+        "#{tag.call(image['light'], ' light')}\n#{tag.call(image['dark'], ' dark')}"
+      elsif (single = image["light"] || image["dark"] || image["src"] || image["path"])
+        tag.call(single, "")
+      else
+        ""
+      end
+    end
+
+    # href, target and rel for a link, as the theme's link_attrs: external
+    # links open in a new tab unless told otherwise.
+    def link_attributes(href, target: nil, rel: nil)
+      href = href.to_s.empty? ? "#" : href.to_s
+      external = href.include?("://") || href.start_with?("mailto:", "tel:")
+      target = "_blank" if external && target.to_s.empty?
+      rel = "noreferrer" if external && rel.to_s.empty?
+      attributes = %(href="#{h(external ? href : url(href))}")
+      attributes += %( target="#{h(target)}") unless target.to_s.empty?
+      attributes += %( rel="#{h(rel)}") unless rel.to_s.empty?
+      attributes
+    end
+
+    # The version {version} stands for in hero.download: its own version, or
+    # the site's, without a leading v.
+    def download_version(download)
+      (download["version"] || generator.site_version).to_s.sub(/\A[vV]/, "")
     end
 
     # An install command whose words wrap only at spaces, or after a "/".
