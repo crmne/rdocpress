@@ -355,8 +355,20 @@ def html_only?(text)
   outside.lstrip.start_with?("<") && outside.lines.none? { |line| line.match?(/\A(#|\* |- |\d+\. |```|> )|\]\(/) }
 end
 
+# Settings pages read that change between releases, such as the model each
+# example uses, stay live: the converted page reads them with ERB.
+LIVE_SETTING = /\{\{-?\s*site\.((?:models|hosted_agents)\.\w+|provider_count|gem_version)\s*-?\}\}/
+
+def erb_page?(page)
+  page.body.match?(LIVE_SETTING)
+end
+
 def convert_page(page)
-  text = evaluate(page.body, page)
+  body = page.body
+  # ERB already in the page, such as Rails views in code blocks, stays text.
+  body = body.gsub("<%", "<%%").gsub(LIVE_SETTING) { "\u0003#{Regexp.last_match(1)}\u0004" } if erb_page?(page)
+  text = evaluate(body, page)
+  text = text.gsub(/\u0003([\w.]+)\u0004/) { "<%= site.#{Regexp.last_match(1)} %>" }
   text = convert_ials(text, page) unless page.source == "index.md"
   text = fences_to_pre(text) if page.source == "index.md" || text.include?('markdown="1"')
   text = text.gsub(/\s+markdown="1"/, "")
@@ -420,6 +432,7 @@ def page_settings
       settings["seo"] = page.front["seo"].transform_values { |value| value.is_a?(String) ? evaluate_string(value) : value }
     end
     settings["layout"] = "page" if %w[models coverage].include?(page.front["layout"])
+    settings["erb"] = true if erb_page?(page)
     %w[social_card llms_area turbo].each { |key| settings[key] = page.front[key] if page.front.key?(key) }
     %w[stylesheets scripts].each do |key|
       settings[key] = Array(page.front[key]).map { |path| static_path(path) } if page.front[key]
@@ -489,7 +502,9 @@ def settings
     "locale" => SITE["locale"],
     "repository" => SITE["repository"]
   }
-  %w[twitter social author].each { |key| config[key] = SITE[key] if SITE.key?(key) }
+  %w[twitter social author gem_version provider_count models hosted_agents].each do |key|
+    config[key] = SITE[key] if SITE.key?(key)
+  end
   branding = theme["branding"].dup
   branding["logo"] = branding["logo"].to_h { |key, value| [key, key.match?(/default|light|dark|favicon/) ? static_path(value) : value] }
   config["branding"] = branding
