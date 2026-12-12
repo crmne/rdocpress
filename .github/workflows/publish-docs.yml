@@ -22,7 +22,7 @@ name: Publish docs
 #
 #   jobs:
 #     docs:
-#       uses: crmne/rdocpress/.github/workflows/publish-docs.yml@v1
+#       uses: crmne/rdocpress/.github/workflows/publish-docs.yml@v0
 #
 # The docs directory's Gemfile must hold rdocpress. To submit changed pages
 # to IndexNow after each deploy, put a key file (<key>.txt holding the key)

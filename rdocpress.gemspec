@@ -12,6 +12,13 @@ Gem::Specification.new do |spec|
   spec.homepage = "https://github.com/crmne/rdocpress"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2"
+  spec.metadata = {
+    "source_code_uri" => "https://github.com/crmne/rdocpress",
+    "changelog_uri" => "https://github.com/crmne/rdocpress/releases",
+    "bug_tracker_uri" => "https://github.com/crmne/rdocpress/issues",
+    "funding_uri" => "https://github.com/sponsors/crmne",
+    "rubygems_mfa_required" => "true"
+  }
 
   spec.files = Dir["lib/**/*", "exe/*", "LICENSE", "README.md"]
   spec.bindir = "exe"
