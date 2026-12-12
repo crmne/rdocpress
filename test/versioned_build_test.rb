@@ -20,6 +20,7 @@ class VersionedBuildTest < Minitest::Test
         - major: 1
           redirect_missing: true
       items:
+        - { title: "0.x", url: /v0/ }
         - { title: Changelog, url: https://example.com/changelog, external: true }
     pages:
       README.md:
@@ -82,8 +83,9 @@ class VersionedBuildTest < Minitest::Test
 
   def test_the_version_selector_lists_every_version
     menu = doc("next/guide/index.html").css("#vp-version-menu a")
-    assert_equal ["2.0.0 (stable)", "Next (unreleased)", "1.0.0", "Changelog"], menu.map(&:text).map(&:strip)
-    assert_equal ["../../", "../", "../../v1/", "https://example.com/changelog"], menu.map { |a| a["href"] }
+    assert_equal ["2.0.0 (stable)", "Next (unreleased)", "1.0.0", "0.x", "Changelog"], menu.map(&:text).map(&:strip)
+    assert_equal ["../../", "../", "../../v1/", "../../v0/", "https://example.com/changelog"], menu.map { |a| a["href"] }
+    assert_equal "v0/", doc("guide/index.html").css("#vp-version-menu a")[3]["href"].delete_prefix("../")
     assert_equal "Next (unreleased)", doc("next/guide/index.html").at_css("#vp-version-button .text span").text
   end
 

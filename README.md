@@ -152,6 +152,7 @@ versions:
       redirect_missing: true    # pages gone since 1.x redirect into /v1/
   overlay: [.rdocpress.yml]     # files from the checkout put into each release
   items:                        # extra entries in the version menu
+    - { title: "0.x", url: /v0/ }  # a version built some other way, such as a frozen copy
     - { title: Changelog, url: https://github.com/crmne/ruby_llm/releases }
 build:
   files: [README.md, docs, lib] # what rdoc documents

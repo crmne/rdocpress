@@ -229,7 +229,7 @@ module Rdocpress
         "stable" => { "title" => stable.title, "url" => relative_version_url(version, stable) },
         "items" => versions.map do |item|
           { "id" => item.id, "title" => item.title, "url" => relative_version_url(version, item) }
-        end + external_items
+        end + extra_items(version)
       }
     end
 
@@ -247,10 +247,15 @@ module Rdocpress
       tag.to_s[/\d+\.\d+\.\d+\z/]
     end
 
-    # Links such as a changelog, kept from the versions setting's items.
-    def external_items
-      Array(@config.dig("versions", "items")).select do |item|
-        item.is_a?(Hash) && (item["external"] || item["url"].to_s.include?("://"))
+    # The versions setting's own items: links such as a changelog, and
+    # versions built some other way, such as a frozen /v1/, whose address
+    # from the site root becomes relative to +version+'s root.
+    def extra_items(version)
+      Array(@config.dig("versions", "items")).filter_map do |item|
+        next unless item.is_a?(Hash) && item["url"]
+        next item if item["external"] || item["url"].to_s.include?("://") || !item["url"].to_s.start_with?("/")
+
+        item.merge("url" => relative_version_url(version, Version.new(path: normalize_path(item["url"]))))
       end
     end
 
