@@ -575,13 +575,13 @@ COLLECTIONS.each_key { |collection| FileUtils.rm_rf(DOCS + "_#{collection}") }
 FileUtils.rm_f(DOCS + "about.md") if PAGES.none? { |page| page.target == "docs/about.md" }
 
 # rdoc's own settings: generator, main page, static files and what to leave out.
-rdoc_options = YAML.safe_load_file(ROOT + ".rdoc_options")
+rdoc_options = (ROOT + ".rdoc_options").exist? ? YAML.safe_load_file(ROOT + ".rdoc_options") : {}
 rdoc_options.delete("footer_content")
 rdoc_options["generator_name"] = "rdocpress"
 rdoc_options["main_page"] = "docs/index.md"
 rdoc_options["static_path"] = ["docs/assets", "docs/provider-coverage.json", "docs/provider-coverage-2-0.json",
                                "lib/ruby_llm/models.json"]
-rdoc_options["exclude"] = rdoc_options["exclude"] + ["docs/(assets|bin|_[a-z_]+)/", "docs/(Gemfile|rouge_themes\\.rb|\\w+\\.txt)"]
+rdoc_options["exclude"] = Array(rdoc_options["exclude"]) + ["docs/(assets|bin|_[a-z_]+)/", "docs/(Gemfile|rouge_themes\\.rb|\\w+\\.txt)"]
 rdoc_options["autolink_excluded_words"] = ["RubyLLM"]
 (ROOT + ".rdoc_options").write(YAML.dump(rdoc_options))
 
