@@ -9,5 +9,5 @@ checkout="$root/../${1:-ruby_llm-rdocpress}"
 bundle install --quiet
 rm -rf "$root/tmp/ruby_llm-docs"
 cd "$checkout"
-# The checkout's .rdoc_options names the generator, main page and static files.
-BUNDLE_GEMFILE="$root/Gemfile" bundle exec rdoc -o "$root/tmp/ruby_llm-docs" docs lib
+# The checkout's .rdoc_options names the main page and static files.
+BUNDLE_GEMFILE="$root/Gemfile" bundle exec rdoc -f rdocpress -o "$root/tmp/ruby_llm-docs" docs lib

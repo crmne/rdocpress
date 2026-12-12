@@ -591,10 +591,12 @@ end
 COLLECTIONS.each_key { |collection| FileUtils.rm_rf(DOCS + "_#{collection}") }
 FileUtils.rm_f(DOCS + "about.md") if PAGES.none? { |page| page.target == "docs/about.md" }
 
-# rdoc's own settings: generator, main page, static files and what to leave out.
+# rdoc's own settings: main page, static files and what to leave out.
 rdoc_options = (ROOT + ".rdoc_options").exist? ? YAML.safe_load_file(ROOT + ".rdoc_options") : {}
 rdoc_options.delete("footer_content")
-rdoc_options["generator_name"] = "rdocpress"
+# rdocpress build picks its generator itself, and RubyLLM's own bundle, which
+# runs rdoc --coverage-report in CI, has no rdocpress to name.
+rdoc_options.delete("generator_name")
 rdoc_options["main_page"] = "docs/index.md"
 PUBLIC = DOCS + "public"
 PUBLIC.mkpath
