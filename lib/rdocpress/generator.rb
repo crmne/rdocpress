@@ -572,9 +572,8 @@ module RDoc
         written = @pages.map(&:output).to_set
         redirects.each do |from, to|
           from = from.to_s.delete_prefix("/")
-          file = from.empty? || from.end_with?("/") || File.extname(from).empty? ? "#{from.chomp('/')}/index.html" : from
-          file = file.delete_prefix("/")
-          if written.include?(file)
+          files = redirect_files(from)
+          if files.any? { |file| written.include?(file) }
             warn "rdocpress: not redirecting #{from}, a page is written there"
             next
           end
@@ -583,11 +582,23 @@ module RDoc
             warn "rdocpress: no page #{to} to redirect #{from} to"
             next
           end
-          href = target.match?(%r{\A[a-z][a-z0-9+.-]*:}i) ? target : ::Rdocpress::Paths.relative(file, target, folders: paths.folders?)
-          out = @outputdir + file
-          out.dirname.mkpath
-          out.write(redirect_html(href, target))
+          files.each do |file|
+            href = target.match?(%r{\A[a-z][a-z0-9+.-]*:}i) ? target : ::Rdocpress::Paths.relative(file, target, folders: paths.folders?)
+            out = @outputdir + file
+            out.dirname.mkpath
+            out.write(redirect_html(href, target))
+          end
         end
+      end
+
+      # The files a redirect from +from+ is written to: a folder's index.html,
+      # and for an address without a trailing slash or extension, such as
+      # guides/chat, guides/chat.html too, where jekyll-redirect-from writes it.
+      def redirect_files(from)
+        return [from] unless from.empty? || from.end_with?("/") || File.extname(from).empty?
+
+        folder = "#{from.chomp('/')}/index.html".delete_prefix("/")
+        from.empty? || from.end_with?("/") ? [folder] : [folder, "#{from}.html"]
       end
 
       # RDoc's path for a link written as a page's source file, such as

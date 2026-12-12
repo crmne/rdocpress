@@ -59,6 +59,7 @@ class PathsTest < Minitest::Test
 
   def test_redirects_send_old_addresses_on
     assert_includes read("old/guide/index.html"), %(url=../../guide/")
+    assert_includes read("old/guide.html"), %(url=../guide/")
     assert_includes read("api/index.html"), %(url=Sample.html")
   end
 
