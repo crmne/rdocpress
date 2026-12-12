@@ -26,7 +26,9 @@ pages.each do |page|
 
     path, anchor = target.split("#", 2)
     path = URI.decode_www_form_component(path.to_s.sub(/\?.*\z/, ""))
-    file = path.empty? ? page : File.expand_path(path, File.dirname(page))
+    # A link from the site root, such as one in pages another tool built.
+    base = path.start_with?("/") ? root : File.dirname(page)
+    file = path.empty? ? page : File.expand_path(path.delete_prefix("/"), base)
     file = File.join(file, "index.html") if File.directory?(file)
     if !File.file?(file)
       broken[target] << page.delete_prefix("#{root}/")
