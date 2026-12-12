@@ -235,9 +235,10 @@ def resolve(kind, target, page, markdown_context)
   relative(page.html_path, static_path(path)) + anchor
 end
 
-# rdoc --copy-files docs/assets copies the folder's contents to the output root.
+# Static files move to docs/public, which rdoc copies to the site root as it
+# stands, so they keep their addresses: /assets/images/logo.svg stays there.
 def static_path(path)
-  path.delete_prefix("/").delete_prefix("assets/")
+  path.delete_prefix("/")
 end
 
 def resolve_links(text, page)
@@ -579,9 +580,13 @@ rdoc_options = (ROOT + ".rdoc_options").exist? ? YAML.safe_load_file(ROOT + ".rd
 rdoc_options.delete("footer_content")
 rdoc_options["generator_name"] = "rdocpress"
 rdoc_options["main_page"] = "docs/index.md"
-rdoc_options["static_path"] = ["docs/assets", "docs/provider-coverage.json", "docs/provider-coverage-2-0.json",
-                               "lib/ruby_llm/models.json"]
-rdoc_options["exclude"] = Array(rdoc_options["exclude"]) + ["docs/(assets|bin|_[a-z_]+)/", "docs/(Gemfile|rouge_themes\\.rb|\\w+\\.txt)"]
+PUBLIC = DOCS + "public"
+PUBLIC.mkpath
+[DOCS + "assets", *DOCS.glob("*.json"), *DOCS.glob("*.txt")].select(&:exist?).each do |path|
+  FileUtils.mv(path, PUBLIC + path.basename)
+end
+rdoc_options["static_path"] = ["docs/public", "lib/ruby_llm/models.json"]
+rdoc_options["exclude"] = Array(rdoc_options["exclude"]) + ["docs/(public|bin|_[a-z_]+)/", "docs/(Gemfile|rouge_themes\\.rb)"]
 rdoc_options["autolink_excluded_words"] = ["RubyLLM"]
 (ROOT + ".rdoc_options").write(YAML.dump(rdoc_options))
 
