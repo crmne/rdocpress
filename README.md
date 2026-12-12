@@ -203,6 +203,20 @@ HTML blocks pass through as written when RDoc knows their outer tag, such as `<d
 
 The theme's buttons go in a page as a `<div>` in a paragraph of its own, as RDoc escapes inline HTML: `<div data-rdocpress="github-star"></div>`, `github-sponsor`, `gem-downloads`, or `download` for the hero's download tabs. `data-repository`, `data-user`, `data-gem` and `data-text` set them as the Jekyll includes' parameters do.
 
+A page whose settings say `erb: true` is rendered with ERB before RDoc reads it, as Jekyll renders Liquid with `_data`. It sees `data`, the YAML and JSON files in `data_dir` (`_data` by default) by name, with a folder's files nested under its name; `site`, the settings; and `h` to escape HTML. Its Markdown copy is what the ERB rendered.
+
+```yaml
+data_dir: docs/_data
+pages:
+  docs/sponsors.md: { erb: true }
+```
+
+```erb
+<% data["sponsors"].each do |sponsor| -%>
+- [<%= h sponsor["name"] %>](<%= sponsor["url"] %>)
+<% end -%>
+```
+
 A page given `permalink: /404.html` is the site's 404 page: it stays out of the sidebar, the sitemap and `llms.txt`, and its links work from any address.
 
 rdoc's own settings belong in `.rdoc_options`, so a plain `rdoc` builds the site:

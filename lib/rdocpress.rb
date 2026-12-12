@@ -18,3 +18,4 @@ module Rdocpress
 end
 
 require_relative "rdocpress/generator"
+require_relative "rdocpress/erb_pages"

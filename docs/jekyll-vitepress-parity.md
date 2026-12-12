@@ -148,6 +148,6 @@ Status: **done**; **partial**, with what's missing; **to build**; or **RDoc's wa
 
 Nothing on Jekyll VitePress's list is impossible. What changes is the syntax:
 
-- Liquid (`{% link %}`, `{{ site.x }}`, `{% include %}`) has no RDoc equivalent. Links are plain relative `.md` links or `rdoc-ref:`, values are written out, and the theme's includes become HTML placeholders.
+- Liquid (`{% link %}`, `{{ site.x }}`, `{% include %}`) has no RDoc equivalent. Links are plain relative `.md` links or `rdoc-ref:`, values are written out, and the theme's includes become HTML placeholders. Pages built from data files use ERB instead: `erb: true` in a page's settings, with `data_dir` for `_data`.
 - kramdown attributes (`{: .note }`, `{: data-title="..." }`) become GitHub alerts, raw HTML classes and the code fence's info string.
 - Front matter becomes `pages:` in `.rdocpress.yml`, or directives in `.rdoc` files.
