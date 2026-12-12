@@ -365,10 +365,8 @@ end
 
 def convert_page(page)
   body = page.body
-  # ERB already in the page, such as Rails views in code blocks, stays text.
-  body = body.gsub("<%", "<%%").gsub(LIVE_SETTING) { "\u0003#{Regexp.last_match(1)}\u0004" } if erb_page?(page)
+  body = body.gsub(LIVE_SETTING) { "\u0003#{Regexp.last_match(1)}\u0004" } if erb_page?(page)
   text = evaluate(body, page)
-  text = text.gsub(/\u0003([\w.]+)\u0004/) { "<%= site.#{Regexp.last_match(1)} %>" }
   text = convert_ials(text, page) unless page.source == "index.md"
   text = fences_to_pre(text) if page.source == "index.md" || text.include?('markdown="1"')
   text = text.gsub(/\s+markdown="1"/, "")
@@ -382,7 +380,10 @@ def convert_page(page)
   if (left = text[/\{[{%][^\n]{0,60}/])
     warn_once("#{page.source}: Liquid left: #{left}")
   end
-  text
+  return text unless erb_page?(page)
+
+  # ERB already in the page, such as Rails views in code blocks, stays text.
+  text.gsub("<%", "<%%").gsub(/\u0003([\w.]+)\u0004/) { "<%= site.#{Regexp.last_match(1)} %>" }
 end
 
 # --- Sidebar and settings --------------------------------------------------
