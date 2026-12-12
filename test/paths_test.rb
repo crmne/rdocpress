@@ -35,6 +35,10 @@ class PathsTest < Minitest::Test
     refute File.exist?(File.join(output, "Sample/Chat.html"))
   end
 
+  def test_a_markdown_page_s_copy_is_its_source
+    assert_equal File.read(File.join(RdocpressTest::FIXTURE, "docs/guide.md")), read("guide.md")
+  end
+
   def test_links_in_pages_follow_them
     guide = doc("guide/index.html")
     assert_equal "../", guide.at_css("meta[name=rdocpress-root]")["content"]

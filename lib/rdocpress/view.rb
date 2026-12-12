@@ -364,7 +364,9 @@ module Rdocpress
       # An erb: true page's Markdown is what its ERB rendered.
       return file.comment.text if config.page(file.full_name)["erb"] == true && file.comment.respond_to?(:text)
 
-      path = file.absolute_name
+      # RDoc writes from the output folder, so a relative source path is
+      # read from the folder rdoc ran in.
+      path = file.absolute_name && File.expand_path(file.absolute_name, generator.base_dir.to_s)
       if path && File.extname(path).match?(/\A\.(md|markdown)\z/i) && File.file?(path)
         return File.read(path)
       end
