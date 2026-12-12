@@ -84,27 +84,31 @@ module Rdocpress
       end
     end
 
-    class Drop
-      include Enumerable
-
+    # A hash read as Liquid reads one: every name is a key, so data whose
+    # keys are count, first or method read as the data, not as Ruby's
+    # methods. [] works too, and each, size, empty?, key? and to_h.
+    class Drop < BasicObject
       def initialize(hash)
         @hash = hash
       end
 
       def [](key) = ErbPages.wrap(@hash[key.to_s])
       def key?(key) = @hash.key?(key.to_s)
-      def each(&) = @hash.each { |key, value| yield key, ErbPages.wrap(value) }
+      def each(&block) = @hash.each { |key, value| block.call(key, ErbPages.wrap(value)) }
       def to_h = @hash
       def to_s = @hash.to_s
-      def empty? = @hash.empty?
+      def inspect = "#<Drop #{@hash.inspect}>"
       def size = @hash.size
-      def respond_to_missing?(name, include_private = false) = !name.end_with?("=", "!", "?") || super
+      def empty? = @hash.empty?
+      def nil? = false
 
       def method_missing(name, *args)
-        return super unless args.empty? && !name.end_with?("=", "!", "?")
+        ::Kernel.raise ::NoMethodError, "undefined method #{name} for a data hash" unless args.empty? && name.match?(/\A\w+\z/)
 
         self[name]
       end
+
+      def respond_to_missing?(name, _include_private = false) = name.match?(/\A\w+\z/)
     end
 
     # What a page's ERB sees: site, data, version, include and h.

@@ -7,7 +7,7 @@ class ErbPagesTest < Minitest::Test
     title: Sample
     data_dir: extra/data
     includes_dir: extra/includes
-    models: { default: gpt-test }
+    models: { default: gpt-test, count: 3, method: post }
     urls:
       pages: ":name/"
     pages:
@@ -25,6 +25,13 @@ class ErbPagesTest < Minitest::Test
     assert_includes page.at_css("main").text, "Thanks to our 2 sponsors"
     assert_equal ["Ada & Co", "Grace"], page.css("main li a").map(&:text)
     assert_includes page.at_css("main").text, "Led by our Maintainer, for Sample gpt-test."
+  end
+
+  def test_keys_win_over_ruby_s_own_methods
+    drop = Rdocpress::ErbPages.wrap({ "count" => 3, "method" => "post", "hash" => "h" })
+    assert_equal [3, "post", "h"], [drop.count, drop.method, drop.hash]
+    assert_nil drop.missing
+    assert_equal({ "count" => 3, "method" => "post", "hash" => "h" }, drop.to_h)
   end
 
   def test_includes_get_their_values
