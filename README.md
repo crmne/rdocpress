@@ -159,7 +159,7 @@ build:
   after_build: bin/build-extras "$RDOCPRESS_VERSION_OUTPUT"
 ```
 
-`rdocpress serve` builds the site, serves it on port 4000, and builds the checkout again when a file changes. Build hooks get `RDOCPRESS_VERSION_ID`, `_KIND`, `_REF`, `_SOURCE`, `_ROOT`, `_OUTPUT`, `_BASEURL` and `_URL`, and the same values under Jekyll VitePress's `VITEPRESS_` names.
+`rdocpress serve` builds the site, serves it on port 4000, and builds the checkout again when a file changes. Under `build`, `before_build` and `after_build` run before and after each version's rdoc run, and `after_assemble` once the whole site is in place, each a shell command (or a list of them) run from the docs directory. Build hooks get `RDOCPRESS_DOCS`, `RDOCPRESS_SITE`, `RDOCPRESS_VERSION_ID`, `_KIND`, `_REF`, `_SOURCE`, `_ROOT`, `_OUTPUT`, `_BASEURL` and `_URL`, and the same values under Jekyll VitePress's `VITEPRESS_` names.
 
 ## Page addresses
 
