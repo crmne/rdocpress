@@ -6,20 +6,31 @@ require "json"
 require "yaml"
 
 module Rdocpress
-  # Pages built from data, as Jekyll builds them from _data with Liquid: a
+  # Pages built from data and settings, as Jekyll builds them with Liquid: a
   # Markdown page whose settings say erb: true is rendered with ERB before
   # RDoc reads it.
   #
   #   pages:
   #     docs/sponsors.md: { erb: true }
   #
-  # The data are the YAML and JSON files in the data_dir setting (_data by
-  # default, as in Jekyll), under their names: docs/_data/sponsors.yml is
-  # data["sponsors"], and a folder's files nest under its name.
+  # The page sees what a Jekyll page sees, with the same dotted names:
   #
-  #   <% data["sponsors"].each do |sponsor| -%>
-  #   - [<%= h sponsor["name"] %>](<%= sponsor["url"] %>)
+  # site::    the settings: site.title, site.models.default_chat
+  # data::    the YAML and JSON files in the data_dir setting (_data by
+  #           default), by name: data.sponsors for _data/sponsors.yml, with a
+  #           folder's files nested under its name
+  # version:: the version being built (id, kind, title, release), or nil
+  #           outside a versioned build
+  # include:: include "matrix.html", compact: true renders the ERB file
+  #           _includes/matrix.html (the includes_dir setting) with these
+  #           values as include.compact
+  # h::       escapes HTML
+  #
+  #   <% data.sponsors.each do |sponsor| -%>
+  #   - [<%= h sponsor.name %>](<%= sponsor.url %>)
   #   <% end -%>
+  #
+  # <%% writes a literal <%, for ERB shown in code blocks.
   module ErbPages
     module_function
 
@@ -50,23 +61,83 @@ module Rdocpress
       end
     end
 
-    def render(source, file:, config:)
-      context = Context.new(data(config), config.data)
-      template = ERB.new(source, trim_mode: "-")
-      template.filename = file
-      template.result(context.instance_eval { binding })
+    # The version rdocpress build is documenting, from RDOCPRESS_VERSION.
+    def version
+      value = ENV.fetch("RDOCPRESS_VERSION", nil)
+      value && JSON.parse(value)
+    rescue JSON::ParserError
+      nil
     end
 
-    # What a page's ERB sees: data, the site's settings, and h to escape HTML.
-    class Context
-      attr_reader :data, :site
+    def render(source, file:, config:)
+      Context.new(config, data(config), version).render(source, file)
+    end
 
-      def initialize(data, site)
-        @data = data
-        @site = site
+    # A hash or array whose keys read as methods too, as Liquid reads them:
+    # site.models.default_chat is site["models"]["default_chat"]. A missing
+    # key is nil.
+    def wrap(value)
+      case value
+      when Hash then Drop.new(value)
+      when Array then value.map { |item| wrap(item) }
+      else value
+      end
+    end
+
+    class Drop
+      include Enumerable
+
+      def initialize(hash)
+        @hash = hash
+      end
+
+      def [](key) = ErbPages.wrap(@hash[key.to_s])
+      def key?(key) = @hash.key?(key.to_s)
+      def each(&) = @hash.each { |key, value| yield key, ErbPages.wrap(value) }
+      def to_h = @hash
+      def to_s = @hash.to_s
+      def empty? = @hash.empty?
+      def size = @hash.size
+      def respond_to_missing?(name, include_private = false) = !name.end_with?("=", "!", "?") || super
+
+      def method_missing(name, *args)
+        return super unless args.empty? && !name.end_with?("=", "!", "?")
+
+        self[name]
+      end
+    end
+
+    # What a page's ERB sees: site, data, version, include and h.
+    class Context
+      attr_reader :site, :data, :version
+
+      def initialize(config, data, version, params = {})
+        @config = config
+        @site = ErbPages.wrap(config.data)
+        @data = ErbPages.wrap(data)
+        @version = ErbPages.wrap(version)
+        @params = ErbPages.wrap(params.transform_keys(&:to_s))
+      end
+
+      def render(source, file)
+        template = ERB.new(source, trim_mode: "-")
+        template.filename = file
+        template.result(binding)
       end
 
       def h(value) = CGI.escapeHTML(value.to_s)
+
+      # include "name.html", key: value renders _includes/name.html; inside
+      # it, include.key is the value given.
+      def include(name = nil, **params)
+        return @params if name.nil?
+
+        folder = File.expand_path(@config["includes_dir"] || "_includes", @config.base_dir)
+        path = File.join(folder, name)
+        raise ArgumentError, "No include #{name} in #{folder}" unless File.file?(path)
+
+        Context.new(@config, @data.to_h, @version&.to_h, params).render(File.read(path), path)
+      end
     end
 
     # Reads a page set to erb: true as the Markdown its ERB renders.

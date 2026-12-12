@@ -6,6 +6,8 @@ class ErbPagesTest < Minitest::Test
   SETTINGS = <<~YAML
     title: Sample
     data_dir: extra/data
+    includes_dir: extra/includes
+    models: { default: gpt-test }
     urls:
       pages: ":name/"
     pages:
@@ -22,7 +24,17 @@ class ErbPagesTest < Minitest::Test
     assert_equal "Sponsors", page.at_css("main h1").text.strip
     assert_includes page.at_css("main").text, "Thanks to our 2 sponsors"
     assert_equal ["Ada & Co", "Grace"], page.css("main li a").map(&:text)
-    assert_includes page.at_css("main").text, "Led by our Maintainer, for Sample."
+    assert_includes page.at_css("main").text, "Led by our Maintainer, for Sample gpt-test."
+  end
+
+  def test_includes_get_their_values
+    page = Nokogiri::HTML5(read("sponsors/index.html"))
+    assert_equal "Thanks, Ada & Co!", page.at_css("main p.thanks").text
+  end
+
+  def test_erb_in_code_is_written_with_a_double_percent
+    page = Nokogiri::HTML5(read("sponsors/index.html"))
+    assert_includes page.at_css("main pre").text, %(<%= render "sponsors" %>)
   end
 
   def test_it_keeps_its_other_settings
@@ -33,6 +45,6 @@ class ErbPagesTest < Minitest::Test
   def test_its_markdown_copy_is_the_rendered_markdown
     markdown = read("sponsors.md")
     assert_includes markdown, "- [Ada &amp; Co](https://ada.example.com)"
-    refute_includes markdown, "<%"
+    refute_includes markdown, "<% data"
   end
 end
