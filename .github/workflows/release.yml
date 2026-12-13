@@ -97,7 +97,7 @@ jobs:
           if ruby -rrubygems/version -e 'exit Gem::Version.new(ARGV.fetch(0)).prerelease? ? 0 : 1' "$VERSION"; then
             prerelease=(--prerelease)
           fi
-          gh release create "$TAG" --verify-tag --title "rdocpress $VERSION" \
+          gh release create "$TAG" --verify-tag --title "RDocPress $VERSION" \
             --notes-file "packaging/release-notes/v${VERSION}.md" "${prerelease[@]}"
 
       - name: Point the major-version tag at this release
