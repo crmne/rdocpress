@@ -6,9 +6,10 @@ Gem::Specification.new do |spec|
   spec.name = "rdocpress"
   spec.version = Rdocpress::VERSION
   spec.authors = ["Carmine Paolino"]
-  spec.summary = "VitePress-style documentation for RDoc"
-  spec.description = "An RDoc generator with the Jekyll VitePress look: Turbo page changes, " \
-                     "Rouge highlighting, search, and code examples linked to the API they use."
+  spec.summary = "VitePress for Ruby: beautiful documentation sites from RDoc"
+  spec.description = "An RDoc generator that builds a gem's Markdown guides and API into one " \
+                     "VitePress-style site, with search, dark mode, versions, llms.txt and code " \
+                     "examples linked to the API they use. No Node.js."
   spec.homepage = "https://rdocpress.dev"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2"

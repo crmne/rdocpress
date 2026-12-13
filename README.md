@@ -1,6 +1,6 @@
 # rdocpress
 
-VitePress-style documentation for RDoc. It brings the [Jekyll VitePress Theme](https://jekyll-vitepress.dev) look to `rdoc`: the same nav, sidebar, outline, search, dark mode, callouts and code blocks, with Turbo page changes, and code examples whose class and method names link to their documentation.
+VitePress for Ruby: a documentation generator that builds your Markdown guides and your RDoc API into one site, with [VitePress](https://vitepress.dev)'s nav, sidebar, outline, search, dark mode, callouts and code blocks, Turbo page changes, and code examples whose class and method names link to their documentation. One gem, no Node.js.
 
 The documentation is at [rdocpress.dev](https://rdocpress.dev), built with rdocpress.
 
@@ -11,7 +11,7 @@ rdoc -f rdocpress --main README.md README.md docs lib   # or: rdocpress build --
 
 ## What you get
 
-- **The Jekyll VitePress Theme's design**, from the same CSS and JavaScript.
+- **VitePress's design**, from the same CSS and JavaScript as the [Jekyll VitePress Theme](https://jekyll-vitepress.dev).
 - **Turbo page changes.** The sidebar, nav and outline stay in place while only the page content changes. Opened from disk (`file://`), pages load whole instead.
 - **Rouge highlighting** for every language, with the theme's light and dark GitHub styles, language labels, copy buttons and titled code blocks with file icons.
 - **Linked code.** In examples and in each method's source, names link to their documentation:
