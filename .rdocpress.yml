@@ -90,16 +90,16 @@ pages:
     hero:
       name: rdocpress
       text: Ruby deserves ==beautiful documentation==
-      tagline: VitePress for RDoc. Your guides and your API in one site, with search, dark mode and code examples that link to the methods they call. One gem, no Node.js.
+      tagline: VitePress for RDoc. Your Markdown guides and your API reference, built into one site with one sidebar, one search, and examples that link to the methods they call. One gem, no Node.js.
       install: gem install rdocpress
       note: '<a href="vitepress-for-ruby/">How it compares with VitePress</a>'
     features:
+      - title: Guides beside your API
+        details: Your README and Markdown guides become the site's pages, with the API reference beside them in one sidebar and one search, built by the same rdoc run.
+        link: docs/writing-pages.md
       - title: Linked code
         details: Class and method names in examples link to their API pages, followed through RBS signatures and return values.
         link: docs/linked-code.md
-      - title: API pages
-        details: Every class and module with badges, signatures, constants, attributes and collapsible source linked to GitHub.
-        link: docs/api-reference.md
       - title: No Node.js
         details: One Ruby gem and the rdoc you already have. No npm, no node_modules, no JavaScript build.
         link: docs/getting-started.md

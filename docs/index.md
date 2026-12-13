@@ -1,6 +1,6 @@
 ## Write the guides, document the code, publish one site
 
-Your guides are Markdown files beside your code. Your API is the comments RDoc already reads. rdocpress builds both into one site with [VitePress](https://vitepress.dev)'s design: the sidebar, outline, search, dark mode and callouts, with pages that change without reloading. It's a Ruby gem, so there's no Node.js and no JavaScript build.
+Your guides are Markdown files beside your code. Your API is the comments RDoc already reads. Most Ruby projects publish them apart: a README or a docs site for the guides, rubydoc.info for the API. rdocpress builds both into one site, with one navigation and one search, in [VitePress](https://vitepress.dev)'s design: sidebar, outline, dark mode, callouts, and pages that change without reloading. It's a Ruby gem, so there's no Node.js and no JavaScript build.
 
 ```sh
 gem install rdocpress
