@@ -1,0 +1,25 @@
+name: Docs
+
+# Publishes rdocpress.dev with this repository's own publishing workflow.
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    uses: ./.github/workflows/publish-docs.yml
+    with:
+      apt-packages: libvips42

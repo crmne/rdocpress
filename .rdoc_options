@@ -1,0 +1,13 @@
+---
+title: rdocpress
+main_page: docs/index.md
+static_path:
+- docs/public
+exclude:
+- docs/public/
+- lib/rdocpress/assets/
+- lib/rdocpress/templates/
+- lib/rdocpress/social_cards/fonts/
+autolink_excluded_words:
+- RDoc
+- Rdocpress

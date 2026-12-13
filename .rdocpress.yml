@@ -1,0 +1,170 @@
+# rdocpress's own site, at https://rdocpress.dev.
+title: rdocpress
+description: VitePress-style documentation for RDoc, with guides and API pages in one site, code examples that link to the API, search, llms.txt and versions.
+tagline: VitePress-style documentation for RDoc
+url: https://rdocpress.dev
+lang: en-US
+repository: crmne/rdocpress
+author:
+  type: Person
+  name: Carmine Paolino
+  url: https://paolino.me
+
+build:
+  files: [docs, lib]
+
+versions:
+  next: true
+
+urls:
+  pages: ":name/"
+  api: "api/:path"
+
+navigation:
+  - title: Guide
+    url: docs/getting-started.md
+    collections: [guide, building]
+  - title: Reference
+    url: docs/command-line.md
+    collections: [reference]
+  - title: API
+    url: Rdocpress.html
+    collections: [api]
+nav_cta:
+  text: Get started
+  url: docs/getting-started.md
+
+sidebar:
+  - title: Introduction
+    collection: guide
+    pages:
+      - docs/getting-started.md
+      - docs/configuration.md
+  - title: Writing
+    collection: guide
+    pages:
+      - docs/writing-pages.md
+      - docs/linked-code.md
+      - docs/api-reference.md
+      - docs/erb-pages.md
+  - title: Building
+    collection: building
+    pages:
+      - docs/page-addresses.md
+      - docs/versions.md
+      - docs/search-and-llms.md
+      - docs/seo.md
+      - docs/customizing.md
+      - docs/deployment.md
+  - title: Reference
+    collection: reference
+    pages:
+      - docs/command-line.md
+      - docs/jekyll-vitepress-parity.md
+      - docs/known-limits.md
+  - title: API Reference
+    api: true
+    collapsed: true
+
+pages:
+  docs/index.md:
+    permalink: /
+    layout: home
+    description: rdocpress builds your Markdown guides and your RDoc API into one VitePress-style site, with code examples that link to the API, search, llms.txt and versions.
+    seo:
+      title: "rdocpress: VitePress-style documentation for RDoc"
+      full_title: true
+    hero:
+      name: rdocpress
+      text: Beautiful docs for ==RDoc==
+      tagline: Your guides and your API in one site, with the Jekyll VitePress Theme's sidebar, search, outline and dark mode, and code examples that link to the methods they call.
+      install: gem install rdocpress
+      actions:
+        - { text: Get started, link: docs/getting-started.md }
+        - { text: Compare with Jekyll VitePress, link: docs/jekyll-vitepress-parity.md, theme: alt }
+    features:
+      - title: Linked code
+        details: Class and method names in examples link to their API pages, followed through RBS signatures and return values.
+        link: docs/linked-code.md
+      - title: API pages
+        details: Every class and module with badges, signatures, constants, attributes and collapsible source linked to GitHub.
+        link: docs/api-reference.md
+      - title: Jekyll VitePress settings
+        details: The theme's settings under the same names, so a site moves from Jekyll by copying its configuration.
+        link: docs/configuration.md
+      - title: Search and llms.txt
+        details: Search with no server, Markdown copies of every page, llms.txt and llms-full.txt.
+        link: docs/search-and-llms.md
+      - title: SEO and social cards
+        details: Canonical links, Open Graph, JSON-LD, a sitemap from Git, and a drawn preview for every page.
+        link: docs/seo.md
+      - title: Versions
+        details: Stable, next and older major lines, each built from its own code by its own rdoc run.
+        link: docs/versions.md
+  docs/getting-started.md:
+    description: Install rdocpress, build a first site from your guides and code, and publish it on GitHub Pages.
+  docs/configuration.md:
+    description: rdocpress reads the Jekyll VitePress Theme's settings from .rdocpress.yml, under the same names, with per-page settings under pages.
+  docs/writing-pages.md:
+    description: Write guides in RDoc's Markdown with titled code blocks, callouts, VitePress containers, raw HTML and the theme's buttons.
+  docs/linked-code.md:
+    description: Class and method names in code examples link to their documentation, followed through RBS signatures, return values and local variables.
+  docs/api-reference.md:
+    description: How rdocpress lays out each class and module from its RDoc comments, and how to choose what the API reference shows.
+  docs/erb-pages.md:
+    description: Build pages from settings and data files with ERB, under the names a Jekyll Liquid page uses.
+  docs/page-addresses.md:
+    description: Write pages at nicer addresses with urls and permalink, and send old addresses on with redirects.
+  docs/versions.md:
+    description: Build stable, next and older major versions of the docs, each from its own code, and run hooks around each build.
+  docs/search-and-llms.md:
+    description: Search with no server, Markdown copies of every page, and llms.txt, llms-full.txt and per-area files for language models.
+  docs/seo.md:
+    description: Titles, descriptions, canonical links, Open Graph cards, JSON-LD, the sitemap, drawn social cards and IndexNow.
+  docs/customizing.md:
+    description: Change colours, fonts and code themes, add stylesheets and scripts, insert HTML at the theme's hooks and replace its templates.
+  docs/deployment.md:
+    description: Publish an rdocpress site on GitHub Pages with the reusable workflow, on a custom domain, or on any static host.
+  docs/command-line.md:
+    description: The rdocpress build and serve commands, their options, and the environment variables they read.
+  docs/known-limits.md:
+    description: What rdocpress can't do yet, and where RDoc's Markdown differs from Jekyll's.
+  docs/404.md:
+    permalink: /404.html
+  docs/jekyll-vitepress-parity.md:
+    description: Every Jekyll VitePress Theme feature and setting, and where rdocpress stands on it.
+
+seo:
+  page_type: TechArticle
+  social_cards: true
+  software:
+    name: rdocpress
+    repository: https://github.com/crmne/rdocpress
+    language: Ruby
+    license: https://opensource.org/licenses/MIT
+    same_as:
+      - https://rubygems.org/gems/rdocpress
+
+llms:
+  title: rdocpress Documentation
+  full: true
+  markdown_links: true
+
+github_star:
+  text: Star
+  show_count: true
+github_sponsor:
+  user: crmne
+  text: Sponsor
+gem_downloads:
+  name: rdocpress
+  show_count: true
+edit_link:
+  text: Edit this page
+last_updated:
+  text: Last updated
+  format: "%-d %b %Y"
+footer:
+  message: Released under the MIT License.
+  copyright: Copyright © 2026 Carmine Paolino.
+  built_with: true
