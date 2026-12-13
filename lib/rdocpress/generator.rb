@@ -207,7 +207,9 @@ module RDoc
 
         case page.kind
         when :text then lead_paragraph(page.object)
-        when :class then plain_text(page.object.description)[/\A.*?[.!?](?=\s|\z)/m] || plain_text(page.object.description)[0, 200]
+        when :class
+          text = lead_paragraph(page.object) || plain_text(page.object.description)
+          text[/\A.*?[.!?](?=\s|\z)/m] || text[0, 200]
         end
       end
 
@@ -233,15 +235,29 @@ module RDoc
       end
 
       # A text page's first paragraph as plain text, for its description.
-      def lead_paragraph(file)
-        return nil unless file.comment.respond_to?(:parse)
+      # The first paragraph of a page's or class's comment, as text. A class
+      # documented in several files has a document per file.
+      def lead_paragraph(object)
+        comment = object.comment
+        comment = comment.parse if comment.respond_to?(:parse)
+        return nil unless comment.is_a?(::RDoc::Markup::Document)
 
-        paragraph = file.comment.parse.parts.find { |part| part.is_a?(::RDoc::Markup::Paragraph) }
+        paragraph = first_paragraph(comment)
         return nil unless paragraph
 
         text = plain_text(::RDoc::Markup::Document.new(paragraph).accept(::RDoc::Markup::ToHtml.new))
         text.empty? ? nil : text
       rescue StandardError
+        nil
+      end
+
+      def first_paragraph(document)
+        document.parts.each do |part|
+          return part if part.is_a?(::RDoc::Markup::Paragraph)
+
+          found = part.is_a?(::RDoc::Markup::Document) && first_paragraph(part)
+          return found if found
+        end
         nil
       end
 

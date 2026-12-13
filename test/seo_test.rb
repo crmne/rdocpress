@@ -68,6 +68,12 @@ class SEOTest < Minitest::Test
     assert_equal "Run rdocpress build, then open the site.", meta(page, "description")
   end
 
+  def test_a_class_is_described_by_its_first_paragraph_not_the_list_after_it
+    output = RdocpressTest.sample_docs_with(SETTINGS, extra: ["steps.rb"])
+    steps = Nokogiri::HTML5(File.read(File.join(output, "Steps.html")))
+    assert_equal "Runs a plan’s steps in order, then reports which of them failed:", meta(steps, "description")
+  end
+
   def test_noindex_pages_say_so_and_stay_out_of_the_sitemap
     assert_equal "noindex,follow", meta(doc("index.html"), "robots")
     sitemap = read("sitemap.xml")
