@@ -1,6 +1,6 @@
 # ERB pages
 
-Some pages are built from data: a table of supported providers, a list of sponsors, the current version in an install line. Jekyll renders Liquid for those. rdocpress renders ERB before RDoc reads the page, for pages whose settings say `erb: true`:
+Some pages are built from data: a table of supported providers, a list of sponsors, the current version in an install line. rdocpress renders those with ERB before RDoc reads the page, for pages whose settings say `erb: true`:
 
 ```yaml title=".rdocpress.yml"
 data_dir: docs/_data
@@ -19,7 +19,7 @@ pages:
 
 ## What a page sees
 
-The same names a Liquid page does:
+Under the names a Jekyll page uses in Liquid:
 
 - `site`: the settings in `.rdocpress.yml`, so `site.models.default_chat` reads a `models:` setting;
 - `data`: the YAML and JSON files in `data_dir` (`_data` by default), by name, with a folder's files nested under its name;

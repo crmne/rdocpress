@@ -37,7 +37,7 @@ Put the files in a folder listed under `static_path` in `.rdoc_options`, which r
 
 ## HTML hooks
 
-HTML for the hooks Jekyll VitePress has as includes goes in files beside the settings, with relative URLs from the site root:
+HTML for the theme's hooks goes in files beside the settings, with relative URLs from the site root:
 
 - `.rdocpress/head_end.html`, at the end of every page's `<head>`;
 - `.rdocpress/doc_footer_end.html`, after each page's footer;

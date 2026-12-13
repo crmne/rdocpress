@@ -29,7 +29,7 @@ seo:
     fonts: { title: { name: Lora SemiBold, file: fonts/Lora-SemiBold.ttf } }
 ```
 
-The drawing is Jekyll VitePress's own, so a site's cards look the same under both, and so are the settings (`home_title`, `logo`, `logo_height`, `colors`, `fonts`, `output`, and per page `social_card: false` or its `title`, `description` and `label`). Cards need libvips and `gem "ruby-vips"`. They are cached in `.rdocpress-cache/`, which belongs in `.gitignore`.
+`home_title`, `logo`, `logo_height`, `colors`, `fonts` and `output` shape them, and a page's `social_card` setting sets its own `title`, `description` and `label`, or `false` for none. Cards need libvips and `gem "ruby-vips"`. They are cached in `.rdocpress-cache/`, which belongs in `.gitignore`.
 
 ## IndexNow
 

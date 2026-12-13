@@ -1,16 +1,10 @@
 # Configuration
 
-rdocpress reads its settings from `.rdocpress.yml` in the directory you build from, or from the file given with `--rdocpress-config FILE`. The settings are the [Jekyll VitePress Theme's](https://jekyll-vitepress.dev/configuration-reference/), under the same names and in the same shapes, so that theme's configuration reference describes them too.
+rdocpress reads its settings from `.rdocpress.yml` in the directory you build from, or from the file given with `--rdocpress-config FILE`. Everything sits in that one file: the site's details, its navigation and sidebar, its look, and each page's own settings.
 
-## Where Jekyll's settings go
+## Page settings
 
-Jekyll VitePress keeps settings in three places. In rdocpress they all sit at the top of one file:
-
-- the site keys of `_config.yml`: `title`, `description`, `url`, `baseurl`, `lang`, `author`, `twitter`, `logo`;
-- the theme's own keys, which Jekyll keeps under `jekyll_vitepress:`: `branding`, `tokens`, `seo`, `footer` and the rest. A `jekyll_vitepress:` block pasted as it is works too;
-- the data files, as keys named after them: `navigation`, `sidebar`, `social_links`, `versions`.
-
-Front matter becomes `pages:`, keyed by each page's file, since RDoc's Markdown has no front matter:
+RDoc's Markdown has no front matter, so each page's settings go under `pages:`, keyed by its file:
 
 ```yaml title=".rdocpress.yml"
 pages:
@@ -114,4 +108,6 @@ exclude: [docs/public/]
 autolink_excluded_words: [MyProject] # names not linked in prose
 ```
 
-[Jekyll VitePress parity](jekyll-vitepress-parity.md) lists every setting the theme has and where rdocpress stands on it.
+## Coming from Jekyll
+
+rdocpress's settings are the [Jekyll VitePress Theme's](https://jekyll-vitepress.dev/configuration-reference/), under the same names, so a site built with it moves by pasting its `jekyll_vitepress:` block into `.rdocpress.yml` (as it is, or one level up) and its data files under their names: `navigation`, `sidebar`, `social_links`, `versions`. [Jekyll VitePress parity](jekyll-vitepress-parity.md) lists every setting and where rdocpress stands on it.

@@ -1,6 +1,6 @@
 # Versions
 
-`rdocpress build` builds the site, and with `versions` set, every version of it, as `jekyll-vitepress build` does:
+`rdocpress build` builds the site, and with `versions` set, every version of it:
 
 - the newest release tag at the root;
 - the checkout at `/next/`;
@@ -51,4 +51,4 @@ Hooks get these variables:
 | `RDOCPRESS_VERSION_BASEURL` | its base URL, such as `/next` |
 | `RDOCPRESS_VERSION_URL` | its absolute URL |
 
-The same values come under Jekyll VitePress's `VITEPRESS_` names too, so hooks written for the theme keep working.
+The same values come under `VITEPRESS_` names too, for hooks written for the Jekyll VitePress Theme.

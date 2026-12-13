@@ -64,7 +64,7 @@ The theme's buttons go in a page as a `<div>` in a paragraph of its own, since R
 <div data-rdocpress="github-star"></div>
 ```
 
-`github-star`, `github-sponsor`, `gem-downloads` and `download` (the hero's download tabs) are available. `data-repository`, `data-user`, `data-gem` and `data-text` set them as the Jekyll includes' parameters do.
+`github-star`, `github-sponsor`, `gem-downloads` and `download` (the hero's download tabs) are available. `data-repository`, `data-user`, `data-gem` and `data-text` set the repository, the sponsored account, the gem and the label.
 
 ## Links between pages
 
@@ -72,7 +72,7 @@ Link to another guide by its file, relative to the page: `[Configuration](config
 
 ## Page settings
 
-A page's title comes from its first heading and its description from its first paragraph. Anything else Jekyll would read from front matter goes under `pages:` in `.rdocpress.yml`:
+A page's title comes from its first heading and its description from its first paragraph. Anything else, the settings other generators read from front matter, goes under `pages:` in `.rdocpress.yml`:
 
 ```yaml title=".rdocpress.yml"
 pages:
