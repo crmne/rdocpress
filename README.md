@@ -2,6 +2,8 @@
 
 VitePress-style documentation for RDoc. It brings the [Jekyll VitePress Theme](https://jekyll-vitepress.dev) look to `rdoc`: the same nav, sidebar, outline, search, dark mode, callouts and code blocks, with Turbo page changes, and code examples whose class and method names link to their documentation.
 
+The documentation is at [rdocpress.dev](https://rdocpress.dev), built with rdocpress.
+
 ```sh
 gem install rdocpress
 rdoc -f rdocpress --main README.md README.md docs lib   # or: rdocpress build -- README.md docs lib

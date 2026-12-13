@@ -9,10 +9,11 @@ Gem::Specification.new do |spec|
   spec.summary = "VitePress-style documentation for RDoc"
   spec.description = "An RDoc generator with the Jekyll VitePress look: Turbo page changes, " \
                      "Rouge highlighting, search, and code examples linked to the API they use."
-  spec.homepage = "https://github.com/crmne/rdocpress"
+  spec.homepage = "https://rdocpress.dev"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2"
   spec.metadata = {
+    "documentation_uri" => "https://rdocpress.dev",
     "source_code_uri" => "https://github.com/crmne/rdocpress",
     "changelog_uri" => "https://github.com/crmne/rdocpress/releases",
     "bug_tracker_uri" => "https://github.com/crmne/rdocpress/issues",
