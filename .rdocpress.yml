@@ -1,6 +1,6 @@
 # rdocpress's own site, at https://rdocpress.dev.
 title: rdocpress
-description: rdocpress is VitePress for Ruby, a documentation generator that builds your gem's Markdown guides and RDoc API into one site, with search, dark mode, code examples linked to the API, versions and llms.txt.
+description: "rdocpress is VitePress for Ruby: one gem builds your Markdown guides and RDoc API reference into one site, with search, versions and linked code examples."
 tagline: VitePress for Ruby documentation
 url: https://rdocpress.dev
 lang: en-US
@@ -79,7 +79,7 @@ pages:
   docs/index.md:
     permalink: /
     layout: home
-    description: rdocpress is VitePress for Ruby. One gem builds your Markdown guides and your RDoc API into a documentation site with search, dark mode, versions, llms.txt and code examples that link to the methods they call.
+    description: "VitePress for Ruby: one gem builds your Markdown guides and RDoc API reference into one documentation site, with search, versions and linked code examples."
     seo:
       title: "rdocpress: VitePress for Ruby documentation"
       full_title: true
@@ -117,14 +117,14 @@ pages:
     seo: { title: Build a documentation site for your Ruby gem }
   docs/vitepress-for-ruby.md:
     description: rdocpress brings VitePress's documentation design to Ruby. How it compares with VitePress, YARD and RDoc's default theme.
-    seo: { title: "VitePress for Ruby: rdocpress vs VitePress, YARD and RDoc themes" }
+    seo: { title: "VitePress for Ruby: rdocpress vs VitePress and YARD", full_title: true }
   docs/configuration.md:
-    description: rdocpress reads the Jekyll VitePress Theme's settings from .rdocpress.yml, under the same names, with per-page settings under pages.
+    description: Configure rdocpress in .rdocpress.yml, with the site's details, navigation, sidebar, look, buttons, footer and each page's own settings.
   docs/writing-pages.md:
     description: Write guides in RDoc's Markdown with titled code blocks, callouts, VitePress containers, raw HTML and the theme's buttons.
   docs/linked-code.md:
     description: Class and method names in code examples link to their documentation, followed through RBS signatures, return values and local variables.
-    seo: { title: Link Ruby code examples to their API documentation }
+    seo: { title: Link Ruby code examples to their API docs }
   docs/api-reference.md:
     description: How rdocpress lays out each class and module from its RDoc comments, and how to choose what the API reference shows.
     seo: { title: Ruby API reference pages from RDoc comments }

@@ -3,7 +3,8 @@
 require "rdoc"
 require_relative "rdocpress/version"
 
-# VitePress-style documentation for RDoc.
+# VitePress for Ruby: an RDoc generator that builds a project's Markdown guides
+# and API reference into one documentation site.
 module Rdocpress
   ROOT = File.expand_path("rdocpress", __dir__)
 
