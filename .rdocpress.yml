@@ -13,8 +13,16 @@ author:
 build:
   files: [docs, lib]
 
+version:
+  file: lib/rdocpress/version.rb
+
 versions:
   next: true
+  current: auto
+  items:
+    - title: Changelog
+      url: https://github.com/crmne/rdocpress/releases
+      external: true
 
 urls:
   pages: ":name/"
@@ -181,6 +189,17 @@ last_updated:
   text: Last updated
   format: "%-d %b %Y"
 footer:
-  message: Released under the MIT License.
-  copyright: Copyright © 2026 Carmine Paolino.
+  show_on_docs: false
+  message: >-
+    Brought to you by <a href="https://paolino.me" target="_blank" rel="noreferrer">Carmine Paolino</a>, maker of
+  brands:
+    - name: Chat with Work
+      url: https://chatwithwork.com
+      logo: { light: https://chatwithwork.com/logotype.svg, dark: https://chatwithwork.com/logotype-dark.svg }
+      height: 32
+    - name: RubyLLM
+      url: https://rubyllm.com
+      logo: { light: https://rubyllm.com/assets/images/logotype.svg, dark: https://rubyllm.com/assets/images/logotype_dark.svg }
+      height: 36
+  more: { text: and more, url: https://paolino.me/projects, label: More projects by Carmine Paolino }
   built_with: true
