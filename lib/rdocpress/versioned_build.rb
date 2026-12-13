@@ -26,6 +26,7 @@ module Rdocpress
   # Without versions it runs rdoc once, so every project can publish with the
   # same command.
   class VersionedBuild
+    # Raised when a build can't go on, with a message for the person running it.
     class Error < StandardError; end
 
     Version = Struct.new(:id, :kind, :tag, :title, :label, :path, :redirect_missing, :overlay,

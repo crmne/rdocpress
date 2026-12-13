@@ -19,9 +19,11 @@ end
 
 RDoc::Options.include(Rdocpress::OptionsExtension)
 
+# RDoc, which rdocpress adds a generator to.
 module RDoc
+  # RDoc's output formats.
   module Generator
-    # Writes VitePress-style documentation: `rdoc -f rdocpress`.
+    # Writes VitePress-style documentation, chosen with <tt>rdoc -f rdocpress</tt>.
     class Rdocpress
       ::RDoc::RDoc.add_generator self
 

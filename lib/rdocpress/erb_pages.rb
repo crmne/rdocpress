@@ -74,7 +74,7 @@ module Rdocpress
     end
 
     # A hash or array whose keys read as methods too, as Liquid reads them:
-    # site.models.default_chat is site["models"]["default_chat"]. A missing
+    # <tt>site.models.default_chat</tt> is <tt>site["models"]["default_chat"]</tt>. A missing
     # key is nil.
     def wrap(value)
       case value

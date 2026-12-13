@@ -5,7 +5,7 @@ require "yaml"
 
 module Rdocpress
   # Theme settings, read from .rdocpress.yml (or the file given with
-  # --rdocpress-config) in the directory rdoc runs in.
+  # <tt>--rdocpress-config</tt>) in the directory rdoc runs in.
   #
   # The settings are Jekyll VitePress's, in the same shapes: the site keys of
   # _config.yml (title, description, url, baseurl, lang, author, ...) and the
@@ -18,6 +18,8 @@ module Rdocpress
 
     attr_reader :data, :base_dir
 
+    # Reads the settings at +path+, or the first of FILE_NAMES in +base_dir+.
+    #: (?String? path, ?base_dir: String) -> Config
     def self.load(path = nil, base_dir: Dir.pwd)
       path ||= FILE_NAMES.map { |name| File.join(base_dir, name) }.find { |file| File.exist?(file) }
       data = path ? YAML.safe_load_file(path, aliases: true, permitted_classes: [Date, Time]) || {} : {}
