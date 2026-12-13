@@ -25,12 +25,15 @@
     // asset paths differ by folder depth: data-turbo-eval keeps it from
     // running these scripts a second time.
     // Written from script so their URLs are absolute: browsers resolve a
-    // relative icon again when Turbo changes the address.
+    // relative icon again when Turbo changes the address. Their paths start
+    // from the site root, which the rdocpress-root meta names, since links
+    // are rewritten for a page's address but this script is not.
     (function () {
-      <%= icons.to_json %>.forEach(function (attributes) {
+      var root = new URL(document.querySelector('meta[name="rdocpress-root"]').content, window.location.href);
+      <%= icons.map { |attributes| attributes.merge("href" => attributes["href"].delete_prefix(rel_prefix)) }.to_json %>.forEach(function (attributes) {
         var link = document.createElement('link');
         Object.keys(attributes).forEach(function (name) {
-          link.setAttribute(name, name === 'href' ? new URL(attributes[name], window.location.href).href : attributes[name]);
+          link.setAttribute(name, name === 'href' ? new URL(attributes[name], root).href : attributes[name]);
         });
         document.head.appendChild(link);
       });

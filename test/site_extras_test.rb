@@ -65,6 +65,18 @@ class SiteExtrasTest < Minitest::Test
                     '@font-face { font-family: "Lora"; src: url("../../fonts/lora.woff2") format("woff2"); font-weight: 400 700;'
   end
 
+  # The icons are written from a script, which the links on a moved page
+  # don't reach, so its paths start from the site root.
+  def test_icons_on_a_moved_page_resolve_from_the_site_root
+    output = RdocpressTest.sample_docs_with(%(title: Sample\nurls: { api: "api/:path" }\n))
+    chat = Nokogiri::HTML5(File.read(File.join(output, "api/Sample/Chat.html")))
+    script = chat.css("script").map(&:text).find { |text| text.include?("vitepress-logo-mini") }
+    assert_equal "../../", chat.at_css('meta[name="rdocpress-root"]')["content"]
+    assert_includes script, '"href":"assets/images/theme/vitepress-logo-mini.svg"'
+    assert_includes script, 'meta[name="rdocpress-root"]'
+    assert_includes chat.css("noscript").map(&:inner_html).join, 'href="../../assets/images/theme/vitepress-logo-mini.svg"'
+  end
+
   def test_a_page_brings_its_own_stylesheets_and_scripts
     guide = doc("docs/guide_md.html")
     assert guide.at_css('link[rel="stylesheet"][href="../css/page.css"]')
