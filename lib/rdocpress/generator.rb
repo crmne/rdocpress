@@ -918,8 +918,12 @@ module RDoc
                 .sub(/\A\s*[^\n]+\n=+\s*\n+/, "").gsub(/\n{3,}/, "\n\n").strip
       end
 
+      # Tags that sit inside a sentence: dropped without a space, so
+      # "<code>x</code>." reads "x." rather than "x .".
+      INLINE_TAG = %r{</?(?:a|abbr|b|code|em|i|kbd|mark|s|samp|small|span|strong|sub|sup|tt|u|var)\b[^>]*>}i
+
       def plain_text(html)
-        CGI.unescapeHTML(html.to_s.gsub(/<[^>]+>/, " ")).gsub(/\s+/, " ").strip
+        CGI.unescapeHTML(html.to_s.gsub(INLINE_TAG, "").gsub(/<[^>]+>/, " ")).gsub(/\s+/, " ").strip
       end
 
       def copy_static

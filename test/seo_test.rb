@@ -62,6 +62,12 @@ class SEOTest < Minitest::Test
     assert_match(/\AA conversation/, meta(chat, "description"))
   end
 
+  def test_a_description_from_the_first_paragraph_keeps_inline_code_and_links_in_the_sentence
+    output = RdocpressTest.sample_docs_with(SETTINGS, extra: ["inline-code.md"])
+    page = Nokogiri::HTML5(File.read(File.join(output, "inline-code/index.html")))
+    assert_equal "Run rdocpress build, then open the site.", meta(page, "description")
+  end
+
   def test_noindex_pages_say_so_and_stay_out_of_the_sitemap
     assert_equal "noindex,follow", meta(doc("index.html"), "robots")
     sitemap = read("sitemap.xml")
