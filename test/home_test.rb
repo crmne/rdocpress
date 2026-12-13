@@ -28,6 +28,25 @@ class HomeTest < Minitest::Test
 
   def home = Nokogiri::HTML5(File.read(File.join(RdocpressTest.sample_docs_with(SETTINGS), "index.html")))
 
+  # RDoc writes a Markdown link on the main page relative to its source
+  # file, but the page itself is written to the site root.
+  def test_a_main_page_in_a_folder_links_its_neighbours_from_the_site_root
+    Dir.mktmpdir("rdocpress-main") do |dir|
+      FileUtils.mkdir_p(File.join(dir, "docs"))
+      File.write(File.join(dir, "docs/index.md"),
+                 "# Home\n\nRead [the guide](guide.md), [its setup](guide.md#setup) or [again](rdoc-ref:docs/guide.md).\n")
+      File.write(File.join(dir, "docs/guide.md"), "# Guide\n\n## Setup\n\nHello.\n")
+      output = File.join(dir, "site")
+      Dir.chdir(dir) do
+        options = RDoc::Options.load_options
+        options.parse(["-f", "rdocpress", "-q", "-o", output, "--main", "docs/index.md", "docs"])
+        RDoc::RDoc.new.document(options)
+      end
+      links = Nokogiri::HTML5(File.read(File.join(output, "index.html"))).css(".vp-doc p a").map { |link| link["href"] }
+      assert_equal ["docs/guide_md.html", "docs/guide_md.html#setup", "docs/guide_md.html"], links
+    end
+  end
+
   def test_the_hero_shows_its_logo_at_its_size
     logo = home.at_css(".hero-logo")
     assert_equal "--vp-hero-logo-size: 96px", logo["style"]

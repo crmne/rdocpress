@@ -247,6 +247,13 @@ module RDoc
         @main_page ||= @files.find { |file| file.full_name == @options.main_page }
       end
 
+      # Whether RDoc writes a guide or class page at +path+, a path from the
+      # site root under RDoc's names.
+      def page_path?(path)
+        @page_paths ||= (text_pages.flat_map { |file| [file.path, file.http_url] } + api_classes.map(&:path)).to_set
+        @page_paths.include?(path)
+      end
+
       def text_pages
         @text_pages ||= @files.select { |file| file.text? && file.display? }
       end

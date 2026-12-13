@@ -3,6 +3,8 @@
 require "erb"
 require "cgi/escape"
 require "time"
+require "nokogiri"
+require "pathname"
 
 module Rdocpress
   # Renders one page. Templates are ERB files in templates/, evaluated with
@@ -178,10 +180,33 @@ module Rdocpress
     # The page's own HTML body, inside .vp-doc.
     def content
       case page.kind
-      when :text then page_buttons(filtered(page.object.description))
+      when :text then page_buttons(filtered(text_body))
       when :class then render("class", klass: page.object)
-      when :home then page.object ? page_buttons(filtered(page.object.description)) : ""
+      when :home then page.object ? page_buttons(filtered(text_body)) : ""
       end
+    end
+
+    # A guide's HTML from RDoc. RDoc writes the main page to index.html but
+    # its Markdown links relative to its source (docs/index.md links guide.md
+    # as guide_md.html), while its cross-references start from index.html.
+    # Links that name a page from the source's folder are made to start from
+    # the page's own.
+    def text_body
+      html = page.object.description
+      source_dir = File.dirname(page.object.http_url)
+      return html if source_dir == File.dirname(page.path)
+
+      fragment = Nokogiri::HTML5.fragment(html)
+      fragment.css("a[href]").each do |link|
+        target, anchor = link["href"].split("#", 2)
+        next if target.empty? || target.start_with?("/") || target.match?(/\A[a-z][a-z0-9+.-]*:/i)
+
+        rebased = Pathname.new(File.join(source_dir, target)).cleanpath.to_s
+        next unless generator.page_path?(rebased)
+
+        link["href"] = Paths.relative(page.path, anchor ? "#{rebased}##{anchor}" : rebased, folders: false)
+      end
+      fragment.to_html
     end
 
     # The title to show above a page given one in its settings whose content
