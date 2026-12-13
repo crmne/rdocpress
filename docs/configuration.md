@@ -1,6 +1,6 @@
 # Configuration
 
-rdocpress reads its settings from `.rdocpress.yml` in the directory you build from, or from the file given with `--rdocpress-config FILE`. Everything sits in that one file: the site's details, its navigation and sidebar, its look, and each page's own settings.
+RDocPress reads its settings from `.rdocpress.yml` in the directory you build from, or from the file given with `--rdocpress-config FILE`. Everything sits in that one file: the site's details, its navigation and sidebar, its look, and each page's own settings.
 
 ## Page settings
 
@@ -62,7 +62,7 @@ sidebar:
     collapsed: true
 ```
 
-RDoc has no collections, so a sidebar group's `collection` names the nav section its pages belong to, and `pages` lists them by file in order. `children` nests pages under one another. Without `sidebar`, rdocpress makes two groups: a Guide with every page, then the API Reference.
+RDoc has no collections, so a sidebar group's `collection` names the nav section its pages belong to, and `pages` lists them by file in order. `children` nests pages under one another. Without `sidebar`, RDocPress makes two groups: a Guide with every page, then the API Reference.
 
 ## Look
 
@@ -110,4 +110,4 @@ autolink_excluded_words: [MyProject] # names not linked in prose
 
 ## Coming from Jekyll
 
-rdocpress's settings are the [Jekyll VitePress Theme's](https://jekyll-vitepress.dev/configuration-reference/), under the same names, so a site built with it moves by pasting its `jekyll_vitepress:` block into `.rdocpress.yml` (as it is, or one level up) and its data files under their names: `navigation`, `sidebar`, `social_links`, `versions`. [Jekyll VitePress parity](jekyll-vitepress-parity.md) lists every setting and where rdocpress stands on it.
+RDocPress's settings are the [Jekyll VitePress Theme's](https://jekyll-vitepress.dev/configuration-reference/), under the same names, so a site built with it moves by pasting its `jekyll_vitepress:` block into `.rdocpress.yml` (as it is, or one level up) and its data files under their names: `navigation`, `sidebar`, `social_links`, `versions`. [Jekyll VitePress parity](jekyll-vitepress-parity.md) lists every setting and where RDocPress stands on it.

@@ -1,8 +1,8 @@
 # Jekyll VitePress Parity
 
-rdocpress is the [Jekyll VitePress Theme](https://jekyll-vitepress.dev) for RDoc: the same look, the same features and the same settings, with RDoc building the site. A site moves from one to the other by copying its settings, and the theme's documentation applies to both.
+RDocPress is the [Jekyll VitePress Theme](https://jekyll-vitepress.dev) for RDoc: the same look, the same features and the same settings, with RDoc building the site. A site moves from one to the other by copying its settings, and the theme's documentation applies to both.
 
-This page lists every Jekyll VitePress feature and where rdocpress stands on it. It is checked against Jekyll VitePress 1.15.
+This page lists every Jekyll VitePress feature and where RDocPress stands on it. It is checked against Jekyll VitePress 1.15.
 
 ## Decisions
 
@@ -10,15 +10,15 @@ This page lists every Jekyll VitePress feature and where rdocpress stands on it.
 
 Jekyll VitePress keeps its settings in three places: site keys at the top of `_config.yml` (`title`, `description`, `url`, `baseurl`, `lang`, `author`, `twitter`, `logo`), the theme's own keys under `jekyll_vitepress:`, and `_data/navigation.yml`, `sidebar.yml`, `social_links.yml` and `versions.yml`.
 
-rdocpress reads one file, `.rdocpress.yml`, with the same keys in the same shapes:
+RDocPress reads one file, `.rdocpress.yml`, with the same keys in the same shapes:
 
 - the site keys at the top, as in `_config.yml`;
 - the `jekyll_vitepress:` keys at the top too, since the whole file belongs to the theme (`branding`, `tokens`, `seo`, `versions` and so on);
 - the data files as top-level keys named after them: `navigation`, `sidebar`, `social_links`, `versions`.
 
-Moving a site over means copying the `jekyll_vitepress:` block up one level and pasting each data file under its name. Where a key's meaning depends on Jekyll, such as `collection` in the sidebar, rdocpress keeps the key and the reference below says what it means in RDoc.
+Moving a site over means copying the `jekyll_vitepress:` block up one level and pasting each data file under its name. Where a key's meaning depends on Jekyll, such as `collection` in the sidebar, RDocPress keeps the key and the reference below says what it means in RDoc.
 
-rdocpress's earlier names (`nav`, `home`, `logo` at the top, `site_title`, social `link`) become the theme's (`navigation`, the home page's `hero` and `features`, `branding.logo`, `branding.site_title`, social `url`). rdocpress has no release yet, so they change without aliases.
+RDocPress's earlier names (`nav`, `home`, `logo` at the top, `site_title`, social `link`) become the theme's (`navigation`, the home page's `hero` and `features`, `branding.logo`, `branding.site_title`, social `url`). RDocPress has no release yet, so they change without aliases.
 
 ### Per-page settings live in `.rdocpress.yml`
 
@@ -39,7 +39,7 @@ Most pages need no entry. The title comes from the page's first heading. The des
 
 ### Versions are separate rdoc runs
 
-`rdocpress build` does what `jekyll-vitepress build` does. It finds the newest release tag, checks each version out in a Git worktree, runs `rdoc` there with the current rdocpress, and puts the sites together: stable at `/`, the checkout at `/next/`, and kept major versions at `/v1/`. Each version is built from its own sources, so its API reference matches its code. `rdocpress serve` previews the same site and rebuilds the checkout's version on changes.
+`rdocpress build` does what `jekyll-vitepress build` does. It finds the newest release tag, checks each version out in a Git worktree, runs `rdoc` there with the current RDocPress, and puts the sites together: stable at `/`, the checkout at `/next/`, and kept major versions at `/v1/`. Each version is built from its own sources, so its API reference matches its code. `rdocpress serve` previews the same site and rebuilds the checkout's version on changes.
 
 ## Feature list
 
@@ -52,7 +52,7 @@ Status: **done**; **partial**, with what's missing; **to build**; or **RDoc's wa
 | Top nav, mobile nav, social links | done, with `url` and `icon_svg` |
 | Header call to action (`nav_cta`) | done |
 | Sidebar from collections, nested pages, `collapsed` | RDoc's way: `sidebar` lists pages by file, since RDoc has no collections; `children` nests them. `nav_order` and `parent` front matter become their order in the list |
-| API reference in the sidebar | rdocpress extension: an `api: true` group |
+| API reference in the sidebar | RDocPress extension: an `api: true` group |
 | Right outline, `labels.outline` | done |
 | Turbo Frame page changes | done |
 | Appearance switcher, its labels | done |
@@ -61,7 +61,7 @@ Status: **done**; **partial**, with what's missing; **to build**; or **RDoc's wa
 | Hero `install`, `==highlight==`, Star and Sponsor row, `note`, `badges`, `sponsor_text`, `social` | done |
 | Hero `install_next` | done |
 | Hero `download` (app downloads with tabs) | done |
-| Full-width pages | rdocpress extension: `full_width` (per page: `layout: page` to consider) |
+| Full-width pages | RDocPress extension: `full_width` (per page: `layout: page` to consider) |
 | `markdown_styles: false`, `auto_title` | done, as `pages:` keys |
 | Doc footer: pager, edit link, last updated | done |
 | Per-page `prev`/`next`, `footer`, `doc_footer`, `edit_link`, `last_updated` switches | done, as `pages:` keys |
@@ -75,7 +75,7 @@ Status: **done**; **partial**, with what's missing; **to build**; or **RDoc's wa
 |---|---|
 | Code blocks: copy button, language label, file titles, Rouge themes | done |
 | File icons in code block titles | to check |
-| Code names linked to the API | rdocpress extension |
+| Code names linked to the API | RDocPress extension |
 | Heading anchors, external link marks, tables | done |
 | `::: tip` style containers (`info`, `note`, `tip`, `important`, `warning`, `danger`, `caution`, `details`) | done |
 | Callouts `{: .note }` | RDoc's way: `> [!NOTE]` (GitHub alerts), since RDoc has no kramdown attributes |
@@ -107,7 +107,7 @@ Status: **done**; **partial**, with what's missing; **to build**; or **RDoc's wa
 | `branding.favicon`, `typography.fonts`, `typography.heading_font_family` | done |
 | `analytics.plausible` | done |
 | Site and page `stylesheets` and `scripts`, page `turbo: false` | done |
-| `footer.brands`, `footer.more`, `footer.built_with` | done, with "Docs built with rdocpress" |
+| `footer.brands`, `footer.more`, `footer.built_with` | done, with "Docs built with RDocPress" |
 | JSON-LD: `WebSite`, `WebPage`/`Article`, publisher, author, breadcrumbs from the sidebar | done |
 | `seo.software` (`SoftwareSourceCode` on the home page) | done, from `seo.software` |
 | `alternates` (hreflang), `webmaster_verifications` | done |

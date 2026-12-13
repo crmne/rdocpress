@@ -20,11 +20,11 @@ build:
   files: [README.md, docs, lib] # what rdoc documents
 ```
 
-Each release is checked out in a Git worktree and documented by its own rdoc run, so each version's API reference matches its code. The current rdocpress builds them all, so older releases get today's design. `overlay` copies files from the checkout into each release before it builds, for settings a release predates.
+Each release is checked out in a Git worktree and documented by its own rdoc run, so each version's API reference matches its code. The current RDocPress builds them all, so older releases get today's design. `overlay` copies files from the checkout into each release before it builds, for settings a release predates.
 
 Unreleased and older versions get a banner pointing to the stable docs, and `noindex` unless `seo.index_versions` is set. Releases are tags named `1.2.3` or `v1.2.3`; `tag_prefix` sets another prefix.
 
-If the newest release has no `.rdocpress.yml`, because it was documented some other way, rdocpress builds the checkout alone at the root until a release has one.
+If the newest release has no `.rdocpress.yml`, because it was documented some other way, RDocPress builds the checkout alone at the root until a release has one.
 
 ## Build hooks
 

@@ -4,7 +4,7 @@
 
 ## GitHub Pages
 
-rdocpress's reusable workflow builds the site with `rdocpress build`, every version included, and deploys it to GitHub Pages:
+RDocPress's reusable workflow builds the site with `rdocpress build`, every version included, and deploys it to GitHub Pages:
 
 ```yaml title=".github/workflows/docs.yml"
 name: Docs
@@ -36,7 +36,7 @@ Set the repository's Pages source to GitHub Actions in Settings, Pages. The work
 
 | Input | Default | Meaning |
 |---|---|---|
-| `docs-directory` | `.` | the folder holding `.rdocpress.yml`, `.rdoc_options` and a Gemfile with rdocpress |
+| `docs-directory` | `.` | the folder holding `.rdocpress.yml`, `.rdoc_options` and a Gemfile with RDocPress |
 | `ruby-version` | `4.0` | the Ruby that builds the docs |
 | `apt-packages` | none | Ubuntu packages the build needs, such as `libvips42` |
 

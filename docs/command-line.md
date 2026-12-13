@@ -19,7 +19,7 @@ Everything after `--` goes to rdoc: the files to document and any rdoc option. W
 
 ## With rdoc
 
-rdocpress is an RDoc generator, so `rdoc` builds a single version with it:
+RDocPress is an RDoc generator, so `rdoc` builds a single version with it:
 
 ```sh
 rdoc -f rdocpress --main README.md README.md docs lib

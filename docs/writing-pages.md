@@ -1,6 +1,6 @@
 # Writing pages
 
-Guides are Markdown files that RDoc reads, so RDoc's Markdown is what you write. rdocpress adds the theme's code blocks, callouts and containers on top.
+Guides are Markdown files that RDoc reads, so RDoc's Markdown is what you write. RDocPress adds the theme's code blocks, callouts and containers on top.
 
 ## Code blocks
 
@@ -68,7 +68,7 @@ The theme's buttons go in a page as a `<div>` in a paragraph of its own, since R
 
 ## Links between pages
 
-Link to another guide by its file, relative to the page: `[Configuration](configuration.md)`. rdocpress rewrites the link when the page moves to a nicer address (see [Page addresses](page-addresses.md)). `rdoc-ref:` links to classes and methods work as in any RDoc site.
+Link to another guide by its file, relative to the page: `[Configuration](configuration.md)`. RDocPress rewrites the link when the page moves to a nicer address (see [Page addresses](page-addresses.md)). `rdoc-ref:` links to classes and methods work as in any RDoc site.
 
 ## Page settings
 

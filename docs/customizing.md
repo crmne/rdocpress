@@ -18,7 +18,7 @@ typography:
   google_fonts_url: https://fonts.googleapis.com/css2?family=Lora:wght@600&display=swap
 ```
 
-Inter comes with rdocpress. `typography.fonts` serves your own fonts instead, each with a `family`, `src`, `weight` and `preload`.
+Inter comes with RDocPress. `typography.fonts` serves your own fonts instead, each with a `family`, `src`, `weight` and `preload`.
 
 Code is highlighted with Rouge's `github` and `github.dark` themes. `syntax.light_theme` and `dark_theme` pick other Rouge themes, and `syntax.file` loads a Ruby file that defines your own.
 
@@ -45,4 +45,4 @@ HTML for the theme's hooks goes in files beside the settings, with relative URLs
 
 ## Replacing templates
 
-A template of the same name in `.rdocpress/templates/` replaces rdocpress's own. To change the header button, copy `nav_cta.erb` from rdocpress's `lib/rdocpress/templates/` to `.rdocpress/templates/nav_cta.erb` and edit it. The templates are ERB, and see the same helpers rdocpress's own do.
+A template of the same name in `.rdocpress/templates/` replaces RDocPress's own. To change the header button, copy `nav_cta.erb` from RDocPress's `lib/rdocpress/templates/` to `.rdocpress/templates/nav_cta.erb` and edit it. The templates are ERB, and see the same helpers RDocPress's own do.

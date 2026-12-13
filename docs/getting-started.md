@@ -1,6 +1,6 @@
 # Getting started
 
-rdocpress is an RDoc generator. Install the gem and RDoc finds it:
+RDocPress is an RDoc generator. Install the gem and RDoc finds it:
 
 ```sh
 gem install rdocpress
@@ -29,7 +29,7 @@ rdocpress serve -- README.md docs lib
 
 `rdocpress serve` listens on http://127.0.0.1:4000.
 
-Plain `rdoc` works too, since rdocpress registers itself as a generator:
+Plain `rdoc` works too, since RDocPress registers itself as a generator:
 
 ```sh
 rdoc -f rdocpress --main README.md README.md docs lib
@@ -80,7 +80,7 @@ autolink_excluded_words: [MyProject]
 
 ## Publish on GitHub Pages
 
-rdocpress ships a reusable workflow that builds the site and deploys it to GitHub Pages. Call it from your repository:
+RDocPress ships a reusable workflow that builds the site and deploys it to GitHub Pages. Call it from your repository:
 
 ```yaml title=".github/workflows/docs.yml"
 name: Docs

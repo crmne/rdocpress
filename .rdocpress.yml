@@ -1,6 +1,6 @@
-# rdocpress's own site, at https://rdocpress.dev.
-title: rdocpress
-description: "rdocpress is VitePress for Ruby: one gem builds your Markdown guides and RDoc API reference into one site, with search, versions and linked code examples."
+# RDocPress's own site, at https://rdocpress.dev.
+title: RDocPress
+description: "RDocPress is VitePress for Ruby: one gem builds your Markdown guides and RDoc API reference into one site, with search, versions and linked code examples."
 tagline: VitePress for Ruby documentation
 url: https://rdocpress.dev
 lang: en-US
@@ -81,14 +81,14 @@ pages:
     layout: home
     description: "VitePress for Ruby: one gem builds your Markdown guides and RDoc API reference into one documentation site, with search, versions and linked code examples."
     seo:
-      title: "rdocpress: VitePress for Ruby documentation"
+      title: "RDocPress: VitePress for Ruby documentation"
       full_title: true
       share_title: Ruby deserves beautiful documentation
-      share_description: rdocpress is VitePress for Ruby. Your guides and your API in one site, built by RDoc, with no Node.js.
+      share_description: RDocPress is VitePress for Ruby. Your guides and your API in one site, built by RDoc, with no Node.js.
     social_card:
       description: VitePress for Ruby. Your guides and your API in one site, built by RDoc.
     hero:
-      name: rdocpress
+      name: RDocPress
       text: Ruby deserves ==beautiful documentation==
       tagline: VitePress for RDoc. Your Markdown guides and your API reference, built into one site with one sidebar, one search, and examples that link to the methods they call. One gem, no Node.js.
       install: gem install rdocpress
@@ -116,17 +116,17 @@ pages:
     description: Build a documentation site for your Ruby gem from its README, Markdown guides and RDoc comments, and publish it on GitHub Pages.
     seo: { title: Build a documentation site for your Ruby gem }
   docs/vitepress-for-ruby.md:
-    description: rdocpress brings VitePress's documentation design to Ruby. How it compares with VitePress, YARD and RDoc's default theme.
-    seo: { title: "VitePress for Ruby: rdocpress vs VitePress and YARD", full_title: true }
+    description: RDocPress brings VitePress's documentation design to Ruby. How it compares with VitePress, YARD and RDoc's default theme.
+    seo: { title: "VitePress for Ruby: RDocPress vs VitePress and YARD", full_title: true }
   docs/configuration.md:
-    description: Configure rdocpress in .rdocpress.yml, with the site's details, navigation, sidebar, look, buttons, footer and each page's own settings.
+    description: Configure RDocPress in .rdocpress.yml, with the site's details, navigation, sidebar, look, buttons, footer and each page's own settings.
   docs/writing-pages.md:
     description: Write guides in RDoc's Markdown with titled code blocks, callouts, VitePress containers, raw HTML and the theme's buttons.
   docs/linked-code.md:
     description: Class and method names in code examples link to their documentation, followed through RBS signatures, return values and local variables.
     seo: { title: Link Ruby code examples to their API docs }
   docs/api-reference.md:
-    description: How rdocpress lays out each class and module from its RDoc comments, and how to choose what the API reference shows.
+    description: How RDocPress lays out each class and module from its RDoc comments, and how to choose what the API reference shows.
     seo: { title: Ruby API reference pages from RDoc comments }
   docs/erb-pages.md:
     description: Build pages from settings and data files with ERB, under the names a Jekyll Liquid page uses.
@@ -148,11 +148,11 @@ pages:
   docs/command-line.md:
     description: The rdocpress build and serve commands, their options, and the environment variables they read.
   docs/known-limits.md:
-    description: What rdocpress can't do yet, and where RDoc's Markdown differs from Jekyll's.
+    description: What RDocPress can't do yet, and where RDoc's Markdown differs from Jekyll's.
   docs/404.md:
     permalink: /404.html
   docs/jekyll-vitepress-parity.md:
-    description: Every Jekyll VitePress Theme feature and setting, and where rdocpress stands on it, for sites moving from Jekyll.
+    description: Every Jekyll VitePress Theme feature and setting, and where RDocPress stands on it, for sites moving from Jekyll.
 
 seo:
   page_type: TechArticle
@@ -161,7 +161,7 @@ seo:
       Ruby deserves
       ==beautiful documentation==
   software:
-    name: rdocpress
+    name: RDocPress
     repository: https://github.com/crmne/rdocpress
     language: Ruby
     license: https://opensource.org/licenses/MIT
@@ -169,8 +169,8 @@ seo:
       - https://rubygems.org/gems/rdocpress
 
 llms:
-  title: rdocpress Documentation
-  description: Documentation for rdocpress, VitePress for Ruby, a documentation generator for RDoc.
+  title: RDocPress Documentation
+  description: Documentation for RDocPress, VitePress for Ruby, a documentation generator for RDoc.
   full: true
   markdown_links: true
 

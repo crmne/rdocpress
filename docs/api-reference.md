@@ -1,6 +1,6 @@
 # API reference
 
-RDoc documents your code from its comments. rdocpress lays each class and module out as a page in the theme's style, with:
+RDoc documents your code from its comments. RDocPress lays each class and module out as a page in the theme's style, with:
 
 - a badge for the kind, class or module, and one on each attribute for read and write access;
 - the superclass, included and extended modules, each linked;

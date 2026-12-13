@@ -1,8 +1,8 @@
-# rdocpress
+# RDocPress
 
 VitePress for Ruby: a documentation generator that builds your Markdown guides and your RDoc API into one site, with [VitePress](https://vitepress.dev)'s nav, sidebar, outline, search, dark mode, callouts and code blocks, Turbo page changes, and code examples whose class and method names link to their documentation. One gem, no Node.js.
 
-The documentation is at [rdocpress.dev](https://rdocpress.dev), built with rdocpress.
+The documentation is at [rdocpress.dev](https://rdocpress.dev), built with RDocPress.
 
 ```sh
 gem install rdocpress
@@ -32,7 +32,7 @@ rdoc -f rdocpress --main README.md README.md docs lib   # or: rdocpress build --
 
 ## Settings
 
-rdocpress reads the [Jekyll VitePress Theme's settings](https://jekyll-vitepress.dev/configuration-reference/) under the same names, so a site moving from Jekyll keeps its configuration. Put them in a `.rdocpress.yml` in the directory you run `rdoc` from, or pass `--rdocpress-config FILE`. A `jekyll_vitepress:` block is read too, and what Jekyll keeps in data files goes under `navigation`, `sidebar`, `social_links` and `versions`. [docs/jekyll-vitepress-parity.md](docs/jekyll-vitepress-parity.md) lists every setting and where rdocpress stands on it.
+RDocPress reads the [Jekyll VitePress Theme's settings](https://jekyll-vitepress.dev/configuration-reference/) under the same names, so a site moving from Jekyll keeps its configuration. Put them in a `.rdocpress.yml` in the directory you run `rdoc` from, or pass `--rdocpress-config FILE`. A `jekyll_vitepress:` block is read too, and what Jekyll keeps in data files goes under `navigation`, `sidebar`, `social_links` and `versions`. [docs/jekyll-vitepress-parity.md](docs/jekyll-vitepress-parity.md) lists every setting and where RDocPress stands on it.
 
 ```yaml
 title: RubyLLM
@@ -138,9 +138,9 @@ A page's own `stylesheets` and `scripts` load only on that page. `turbo: false` 
 
 `seo.social_cards` draws a 1200×630 link preview for every page without an image of its own, with the page's title, description, sidebar group, address and your logo, in your `tokens.light` colours. The drawing is Jekyll VitePress's own, so a site's cards look the same under both, and the settings are the theme's (`home_title`, `logo`, `logo_height`, `colors`, `fonts`, `output`, and per page `social_card: false` or its `title`, `description` and `label`). It needs libvips and `gem "ruby-vips"`; cards are cached in `.rdocpress-cache/`, which belongs in `.gitignore`.
 
-`llms.areas` splits the full text into one `llms-<id>.txt` file per area: each area has an `id`, `title`, `description`, and the `pages` (file names) and `collections` (sidebar `collection`, `api` for the API reference) it holds. A page's `llms_area` setting picks its area, or `false` keeps it out. Jekyll VitePress renders Liquid in `llms.intro`; RDoc has none, so rdocpress replaces `{version}` instead.
+`llms.areas` splits the full text into one `llms-<id>.txt` file per area: each area has an `id`, `title`, `description`, and the `pages` (file names) and `collections` (sidebar `collection`, `api` for the API reference) it holds. A page's `llms_area` setting picks its area, or `false` keeps it out. Jekyll VitePress renders Liquid in `llms.intro`; RDoc has none, so RDocPress replaces `{version}` instead.
 
-HTML for the hooks Jekyll VitePress has as includes goes in files beside the settings, with relative URLs from the site root: `.rdocpress/head_end.html`, `.rdocpress/doc_footer_end.html` and `.rdocpress/layout_end.html`. A template of the same name in `.rdocpress/templates/` replaces rdocpress's own, such as `.rdocpress/templates/nav_cta.erb`.
+HTML for the hooks Jekyll VitePress has as includes goes in files beside the settings, with relative URLs from the site root: `.rdocpress/head_end.html`, `.rdocpress/doc_footer_end.html` and `.rdocpress/layout_end.html`. A template of the same name in `.rdocpress/templates/` replaces RDocPress's own, such as `.rdocpress/templates/nav_cta.erb`.
 
 ## Versions
 
@@ -165,7 +165,7 @@ build:
 
 ## Page addresses
 
-RDoc names each page's file after its source: `docs/guides/chat.md` becomes `docs/guides/chat_md.html`, and `Foo::Bar` becomes `Foo/Bar.html`. With `urls` or a page's `permalink`, rdocpress writes pages elsewhere and rewrites every relative link in them, so links in your Markdown, `rdoc-ref:` links and code links all follow. In a pattern, `:path` is the source file or class path without its extension and `:name` its last part. A pattern ending in `/` writes a folder with an `index.html`, linked as `chat/`. Each page's Markdown copy moves with it (`chat.md`), and so do the search index and `llms.txt`.
+RDoc names each page's file after its source: `docs/guides/chat.md` becomes `docs/guides/chat_md.html`, and `Foo::Bar` becomes `Foo/Bar.html`. With `urls` or a page's `permalink`, RDocPress writes pages elsewhere and rewrites every relative link in them, so links in your Markdown, `rdoc-ref:` links and code links all follow. In a pattern, `:path` is the source file or class path without its extension and `:name` its last part. A pattern ending in `/` writes a folder with an `index.html`, linked as `chat/`. Each page's Markdown copy moves with it (`chat.md`), and so do the search index and `llms.txt`.
 
 Folder addresses need a web server, as every static host provides: a browser opening the files from disk shows a folder listing instead. Without them, pages keep RDoc's names and work from disk.
 

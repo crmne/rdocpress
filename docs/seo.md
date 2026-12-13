@@ -14,7 +14,7 @@ seo:
     language: Ruby
 ```
 
-rdocpress warns during the build about pages with a missing or repeated title or description.
+RDocPress warns during the build about pages with a missing or repeated title or description.
 
 A page's settings override the site's: `description`, `image`, and under `seo`, `title`, `type`, `full_title`, `share_title` and `share_description`. `seo: false`, `sitemap: false` and `noindex: true` keep a page out.
 
@@ -33,4 +33,4 @@ seo:
 
 ## IndexNow
 
-To tell search engines about changed pages after each deploy, put an IndexNow key file (`<key>.txt` holding the key) in the site's static files and copy `.github/scripts/indexnow.rb` from rdocpress into your repository. The [publishing workflow](deployment.md) submits the changed addresses when it finds the script.
+To tell search engines about changed pages after each deploy, put an IndexNow key file (`<key>.txt` holding the key) in the site's static files and copy `.github/scripts/indexnow.rb` from RDocPress into your repository. The [publishing workflow](deployment.md) submits the changed addresses when it finds the script.

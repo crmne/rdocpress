@@ -1,6 +1,6 @@
 # ERB pages
 
-Some pages are built from data: a table of supported providers, a list of sponsors, the current version in an install line. rdocpress renders those with ERB before RDoc reads the page, for pages whose settings say `erb: true`:
+Some pages are built from data: a table of supported providers, a list of sponsors, the current version in an install line. RDocPress renders those with ERB before RDoc reads the page, for pages whose settings say `erb: true`:
 
 ```yaml title=".rdocpress.yml"
 data_dir: docs/_data

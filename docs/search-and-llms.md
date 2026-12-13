@@ -10,7 +10,7 @@ Every page has a Markdown copy beside it (`chat/` has `chat.md`), and two button
 
 ## llms.txt
 
-rdocpress writes `llms.txt`, the index language models read: your pages in sidebar order, each with its description and a link.
+RDocPress writes `llms.txt`, the index language models read: your pages in sidebar order, each with its description and a link.
 
 ```yaml title=".rdocpress.yml"
 llms:

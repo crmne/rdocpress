@@ -96,6 +96,6 @@ class SiteExtrasTest < Minitest::Test
     assert_equal "images/local.svg", footer.at_css('a[href="https://local.example.test"] img')["src"]
     assert_equal "and more", footer.at_css('a[aria-label="More projects"]').text
     assert_equal "https://rdocpress.dev", footer.at_css(".footer-built-with a")["href"]
-    assert_equal "Star it. Docs built with rdocpress.", footer.at_css(".footer-built-with").text
+    assert_equal "Star it. Docs built with RDocPress.", footer.at_css(".footer-built-with").text
   end
 end

@@ -2,7 +2,7 @@
   The global footer's text, as Jekyll VitePress's footer_content.html writes
   it: footer.message, then footer.brands and footer.more, then
   footer.copyright, which footer.built_with follows on the same line with
-  "Docs built with rdocpress".
+  "Docs built with RDocPress".
 -%>
 <%- if footer["message"] -%>
           <p class="message"><%= footer["message"] %></p>
@@ -25,7 +25,7 @@
             </span><%= "<br>" if footer["copyright"] || footer["built_with"] %>
 <%- end -%>
 <%- if footer["built_with"] -%>
-            <span class="footer-built-with"><%= "#{footer['copyright']} " if footer["copyright"] %>Docs built with <a href="https://rdocpress.dev" target="_blank" rel="noreferrer">rdocpress</a>.</span>
+            <span class="footer-built-with"><%= "#{footer['copyright']} " if footer["copyright"] %>Docs built with <a href="https://rdocpress.dev" target="_blank" rel="noreferrer">RDocPress</a>.</span>
 <%- elsif footer["copyright"] -%>
             <%= footer["copyright"] %>
 <%- end -%>
