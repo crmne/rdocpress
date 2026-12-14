@@ -1,6 +1,7 @@
 name: Docs
 
 # Publishes rdocpress.dev with this repository's own publishing workflow.
+# release.yml starts it after each release it publishes.
 
 on:
   push:

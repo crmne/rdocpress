@@ -42,6 +42,15 @@ Set the repository's Pages source to GitHub Actions in Settings, Pages. The work
 
 It builds from the default branch with every tag, so a release triggers a deploy of the whole site with the new release at the root. The project's base path on GitHub Pages is passed as `--baseurl`.
 
+GitHub doesn't start other workflows for a release that a workflow creates with its `GITHUB_TOKEN`, so the `release` trigger only fires for releases made by hand. If a workflow publishes your releases, give it `actions: write` and start the docs build as its last step:
+
+```yaml
+- name: Publish the docs with the new release
+  env:
+    GH_TOKEN: ${{ github.token }}
+  run: gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref main
+```
+
 ## A custom domain
 
 Put a `CNAME` file holding the domain in a folder listed under `static_path` in `.rdoc_options`, so it lands in the site root, and point the domain at GitHub Pages. Set `url` to the domain so canonical links and the sitemap use it.
